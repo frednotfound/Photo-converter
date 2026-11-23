@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>照片轉檔壓縮工具｜HEIC 轉 JPG・PNG・WebP｜100% 本機處理不上傳</title>
+<meta name="description" content="免安裝、免註冊的線上照片轉檔與壓縮工具。支援 HEIC、HEIF、JPG、PNG、WebP、BMP 轉成 JPG / PNG / WebP，可調整畫質、指定檔案大小上限、縮放解析度並批次打包 ZIP 下載。所有運算都在瀏覽器內完成，照片絕不上傳。">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="照片轉檔壓縮工具">
+<meta property="og:title" content="照片轉檔壓縮工具｜HEIC 轉 JPG・PNG・WebP，100% 本機處理">
+<meta property="og:description" content="iPhone HEIC 照片一鍵轉 JPG！支援批次轉檔、畫質調整、指定檔案大小上限（如 500 KB）、縮放解析度與 ZIP 打包下載。全程在你的瀏覽器內運算，照片絕不上傳任何伺服器。">
+<!-- 若有網站縮圖，可加入：<meta property="og:image" content="https://你的帳號.github.io/repo/og.png"> -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="照片轉檔壓縮工具｜HEIC 轉 JPG・PNG・WebP">
+<meta name="twitter:description" content="批次轉檔、壓縮、指定檔案大小，100% 本機瀏覽器運算，照片絕不上傳。">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M14 46l11-14 8 10 6-7 11 11z' fill='%23fff'/%3E%3Ccircle cx='44' cy='22' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  if (window.tailwind) {
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', '"PingFang TC"', '"Microsoft JhengHei"', '"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    };
+  }
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+  .checker {
+    background-color: #fff;
+    background-image:
+      linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+      linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .card-in { animation: cardIn .25s ease-out; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .toast-in { animation: toastIn .2s ease-out; }
+  input[type="number"]::-webkit-inner-spin-button { opacity: .6; }
+  .seg-btn[aria-checked="true"] { background: #fff; color: #4338ca; box-shadow: 0 1px 2px rgba(15,23,42,.08), 0 0 0 1px #e2e8f0; }
+  .chip-btn[aria-checked="true"] { border-color: #6366f1; background: #eef2ff; color: #4338ca; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+<noscript>
+  <div style="padding:16px;background:#fef2f2;color:#991b1b;text-align:center">此工具需要啟用 JavaScript 才能運作。</div>
+</noscript>
+
+<!-- ============ Header ============ -->
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-6xl mx-auto px-4 py-5 sm:py-7">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 grid place-items-center shrink-0 shadow-sm">
+          <svg viewBox="0 0 24 24" class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">照片轉檔與壓縮工具</h1>
+          <p class="text-sm text-slate-500 mt-0.5">HEIC・HEIF・JPG・PNG・WebP・BMP → JPG／PNG／WebP，批次轉檔、指定大小、一鍵打包</p>
+        </div>
+      </div>
+      <div class="inline-flex items-center gap-2 self-start md:self-auto rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 px-3.5 py-2 text-sm font-medium">
+        <span aria-hidden="true">🔒</span>
+        <span>100% 本機瀏覽器運算，照片絕不上傳至任何伺服器</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-5 sm:py-6 pb-24">
+
+  <div id="compatBanner" class="mb-4 rounded-xl bg-rose-50 text-rose-800 ring-1 ring-rose-200 px-4 py-3 text-sm" hidden></div>
+
+  <!-- ============ Settings ============ -->
+  <section id="settings" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5" aria-labelledby="settingsTitle">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+      <h2 id="settingsTitle" class="font-semibold text-slate-900">全域設定</h2>
+      <span class="text-xs text-slate-400">變更設定後會自動重新計算所有照片</span>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      <!-- 輸出格式 -->
+      <div>
+        <div class="text-sm font-medium text-slate-700">輸出格式</div>
+        <div id="fmtGroup" role="radiogroup" aria-label="輸出格式" class="mt-2 grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+          <button type="button" role="radio" data-value="jpg" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition disabled:opacity-40 disabled:cursor-not-allowed">JPG</button>
+          <button type="button" role="radio" data-value="png" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition disabled:opacity-40 disabled:cursor-not-allowed">PNG</button>
+          <button type="button" role="radio" data-value="webp" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition disabled:opacity-40 disabled:cursor-not-allowed">WebP</button>
+        </div>
+        <p id="fmtHint" class="text-xs text-slate-500 mt-2 leading-relaxed"></p>
+      </div>
+
+      <!-- 壓縮模式 -->
+      <div>
+        <div class="text-sm font-medium text-slate-700">壓縮模式</div>
+        <div id="modeGroup" role="radiogroup" aria-label="壓縮模式" class="mt-2 grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
+          <button type="button" role="radio" data-value="quality" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">手動品質</button>
+          <button type="button" role="radio" data-value="target" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">目標大小上限</button>
+        </div>
+
+        <div id="qualityPanel" class="mt-3">
+          <div class="flex items-center justify-between text-sm">
+            <label for="quality" class="text-slate-600">畫質</label>
+            <span class="font-semibold tabular-nums text-slate-900"><output id="qualityOut" for="quality">85</output>%</span>
+          </div>
+          <input id="quality" type="range" min="1" max="100" step="1" value="85" class="w-full mt-1 accent-indigo-600 cursor-pointer">
+          <div class="flex justify-between text-[11px] text-slate-400 -mt-0.5"><span>1% 檔案最小</span><span>100% 畫質最佳</span></div>
+          <p id="qualityNote" class="text-xs text-amber-700 bg-amber-50 rounded-lg px-2.5 py-1.5 mt-2" hidden>PNG 為無損格式，畫質滑桿不適用；可搭配「解析度」縮小尺寸來減少檔案大小。</p>
+        </div>
+
+        <div id="targetPanel" class="mt-3" hidden>
+          <label for="targetValue" class="text-sm text-slate-600">檔案大小上限（每張）</label>
+          <div class="mt-1 flex gap-2">
+            <input id="targetValue" type="number" inputmode="decimal" min="1" step="any" value="500" class="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <select id="targetUnit" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="KB">KB</option>
+              <option value="MB">MB</option>
+            </select>
+          </div>
+          <div id="targetPresets" class="mt-2 flex flex-wrap gap-1.5">
+            <button type="button" data-v="200" data-u="KB" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">200 KB</button>
+            <button type="button" data-v="500" data-u="KB" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">500 KB</button>
+            <button type="button" data-v="1" data-u="MB" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">1 MB</button>
+            <button type="button" data-v="2" data-u="MB" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">2 MB</button>
+          </div>
+          <p id="targetError" class="text-xs text-rose-600 mt-1" hidden>請輸入大於 0 的數值。</p>
+          <details class="mt-2 text-xs text-slate-500">
+            <summary class="cursor-pointer select-none hover:text-slate-700">進階：畫質搜尋下限 <span id="minQOut" class="font-semibold tabular-nums">1</span>%</summary>
+            <input id="minQuality" type="range" min="1" max="90" step="1" value="1" class="w-full mt-1 accent-indigo-600" aria-label="畫質搜尋下限">
+            <p class="leading-relaxed mt-1">程式會以二分搜尋在「下限～100%」之間找出不超過上限的最高畫質；若畫質降到下限仍超過上限，才自動等比例縮小解析度。提高下限可避免畫面過度模糊（改以縮小尺寸換取清晰度）。</p>
+          </details>
+          <p id="targetNote" class="text-xs text-amber-700 bg-amber-50 rounded-lg px-2.5 py-1.5 mt-2" hidden>PNG 為無損格式，將僅透過等比例縮小解析度來符合大小上限。</p>
+        </div>
+      </div>
+
+      <!-- 解析度 -->
+      <div>
+        <div class="text-sm font-medium text-slate-700">解析度</div>
+        <div id="resizeGroup" role="radiogroup" aria-label="解析度" class="mt-2 grid grid-cols-2 gap-2">
+          <button type="button" role="radio" data-value="original" class="chip-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 hover:border-slate-300 transition">維持原尺寸</button>
+          <button type="button" role="radio" data-value="1920" class="chip-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 hover:border-slate-300 transition">長邊 1920px</button>
+          <button type="button" role="radio" data-value="1280" class="chip-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 hover:border-slate-300 transition">長邊 1280px</button>
+          <button type="button" role="radio" data-value="custom" class="chip-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 hover:border-slate-300 transition">自訂最大寬度</button>
+        </div>
+        <div id="customWrap" class="mt-2" hidden>
+          <div class="flex items-center gap-2">
+            <input id="customWidth" type="number" inputmode="numeric" min="16" max="16384" step="1" value="1080" aria-label="自訂最大寬度（px）" class="w-32 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <span class="text-sm text-slate-500">px 寬</span>
+          </div>
+          <p id="customError" class="text-xs text-rose-600 mt-1" hidden>請輸入 16 ～ 16384 之間的整數。</p>
+        </div>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">只會縮小、不會放大；長寬比例固定不變形。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Drop zone ============ -->
+  <input id="fileInput" type="file" multiple hidden
+         accept=".heic,.heif,.jpg,.jpeg,.png,.webp,.bmp,image/heic,image/heif,image/jpeg,image/png,image/webp,image/bmp">
+  <section id="dropZone" role="button" tabindex="0" aria-label="選擇或拖曳照片"
+           class="mt-5 rounded-2xl border-2 border-dashed border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer px-5 py-9 sm:py-12 text-center">
+    <div class="mx-auto w-14 h-14 rounded-2xl bg-indigo-50 grid place-items-center">
+      <svg viewBox="0 0 24 24" class="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+    </div>
+    <p class="mt-4 text-base sm:text-lg font-semibold text-slate-800">點擊選擇照片，或將照片拖曳到這裡</p>
+    <p class="mt-1 text-sm text-slate-500">也可以直接按 <kbd id="pasteKey" class="px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-xs font-mono">Ctrl+V</kbd> 貼上剪貼簿中的圖片</p>
+    <p class="mt-3 text-xs text-slate-400">支援 HEIC・HEIF・JPG・JPEG・PNG・WebP・BMP，可一次多選</p>
+  </section>
+
+  <!-- ============ Toolbar (sticky) ============ -->
+  <section id="toolbar" class="sticky top-2 z-20 mt-5" hidden>
+    <div class="bg-white/95 backdrop-blur rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="min-w-0 flex-1">
+        <p id="sumCount" class="text-sm font-semibold text-slate-900"></p>
+        <p id="sumSize" class="text-sm text-slate-600 mt-0.5"></p>
+        <div class="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+          <div id="progressBar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button id="addMoreBtn" type="button" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">＋ 加入</button>
+        <button id="clearBtn" type="button" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">清除全部</button>
+        <button id="zipBtn" type="button" disabled class="flex-[2] sm:flex-none px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-sm transition">全部打包下載 (.ZIP)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ List ============ -->
+  <section id="list" class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-live="polite"></section>
+
+  <!-- ============ Info ============ -->
+  <section class="mt-8 grid gap-3 sm:grid-cols-3 text-sm">
+    <div class="rounded-2xl bg-white border border-slate-200 p-4">
+      <p class="font-semibold text-slate-900">🔒 隱私優先</p>
+      <p class="text-slate-500 mt-1 leading-relaxed">照片只在你的瀏覽器記憶體中以 Canvas 處理，不會傳送到任何伺服器。關閉分頁後資料即消失。</p>
+    </div>
+    <div class="rounded-2xl bg-white border border-slate-200 p-4">
+      <p class="font-semibold text-slate-900">📱 iPhone HEIC 也能轉</p>
+      <p class="text-slate-500 mt-1 leading-relaxed">在 Chrome、Edge、Firefox 等不支援 HEIC 的瀏覽器中，會自動載入解碼元件在本機完成解碼。</p>
+    </div>
+    <div class="rounded-2xl bg-white border border-slate-200 p-4">
+      <p class="font-semibold text-slate-900">🧩 相容舊系統</p>
+      <p class="text-slate-500 mt-1 leading-relaxed">JPG 輸出副檔名固定為大寫 <code class="font-mono text-slate-700">.JPG</code>，透明背景會自動補成白色，避免變黑底。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-slate-200 bg-white">
+  <div class="max-w-6xl mx-auto px-4 py-5 text-xs text-slate-400 leading-relaxed">
+    純前端靜態網頁工具，所有轉檔、壓縮與打包皆於本機瀏覽器完成。首次轉換 HEIC 或打包 ZIP 時，會從公開 CDN 下載對應的程式元件（不含任何照片資料）。
+  </div>
+</footer>
+
+<!-- ============ Drag overlay ============ -->
+<div id="dragOverlay" class="fixed inset-0 z-40 bg-indigo-600/15 backdrop-blur-[2px] p-4 sm:p-8 pointer-events-none" hidden>
+  <div class="w-full h-full rounded-3xl border-4 border-dashed border-indigo-500 bg-white/70 grid place-items-center">
+    <p class="text-lg sm:text-2xl font-bold text-indigo-700">放開以加入照片</p>
+  </div>
+</div>
+
+<!-- ============ Preview modal ============ -->
+<div id="modal" class="fixed inset-0 z-50 bg-slate-900/70 p-3 sm:p-6 flex items-center justify-center" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-full flex flex-col overflow-hidden">
+    <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200">
+      <p id="modalTitle" class="font-semibold text-slate-900 truncate"></p>
+      <button id="modalClose" type="button" class="shrink-0 w-9 h-9 rounded-full hover:bg-slate-100 grid place-items-center text-slate-500" aria-label="關閉">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="checker flex-1 min-h-0 grid place-items-center overflow-auto">
+      <img id="modalImg" alt="轉檔結果預覽" class="max-w-full max-h-[70vh] object-contain">
+    </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 border-t border-slate-200">
+      <p id="modalInfo" class="text-sm text-slate-600"></p>
+      <button id="modalDownload" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:bg-slate-300">下載</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Toasts ============ -->
+<div id="toasts" class="fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 pointer-events-none" aria-live="assertive"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+   * 常數設定
+   * ------------------------------------------------------------------ */
+  var CDN = {
+    heic2any: {
+      global: 'heic2any',
+      label: 'HEIC 解碼元件',
+      urls: [
+        'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
+        'https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js'
+      ]
+    },
+    jszip: {
+      global: 'JSZip',
+      label: 'ZIP 打包元件',
+      urls: [
+        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+        'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+      ]
+    }
+  };
+
+  var MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+  // JPG 副檔名強制大寫 .JPG（相容舊型上傳系統）
+  var EXT = { jpg: '.JPG', png: '.png', webp: '.webp' };
+  var FMT_LABEL = { jpg: 'JPG', png: 'PNG', webp: 'WebP' };
+  var FMT_HINT = {
+    jpg: '相容性最佳。副檔名固定為大寫 .JPG；透明區域會自動補成白色 (#FFFFFF)。',
+    png: '無損壓縮並保留透明背景，檔案通常較大。',
+    webp: '高壓縮率的網頁格式，可保留透明背景，檔案通常最小。'
+  };
+  var MAX_FILE_BYTES = 300 * 1024 * 1024;
+  var SETTINGS_KEY = 'photo-converter-settings-v1';
+
+  var ua = navigator.userAgent || '';
+  var isIOS = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isMobile = isIOS || /Android|Mobi/i.test(ua);
+  var isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || ua);
+
+  // 瀏覽器 Canvas 尺寸上限（iOS Safari 約 1,677 萬像素）
+  var LIMITS = {
+    maxPixels: isMobile ? 16000000 : 64000000,
+    maxSide: isMobile ? 8192 : 16384
+  };
+
+  var DEFAULTS = {
+    format: 'jpg',
+    mode: 'quality',
+    quality: 85,
+    targetValue: 500,
+    targetUnit: 'KB',
+    minQuality: 1,
+    resize: 'original',
+    customWidth: 1080
+  };
+
+  /* ------------------------------------------------------------------
+   * 狀態
+   * ------------------------------------------------------------------ */
+  var state = {
+    items: [],
+    settings: loadSettings(),
+    gen: 0,          // 設定版本號；設定變更即遞增，舊工作自動作廢
+    running: false,
+    hold: false,     // 調整滑桿時暫停佇列（防抖）
+    zipping: false
+  };
+  var nextId = 1;
+  var CANCELLED = new Error('cancelled');
+  var webpSupported = canEncodeWebP();
+
+  /* ------------------------------------------------------------------
+   * DOM
+   * ------------------------------------------------------------------ */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  var el = {
+    fmtGroup: $('#fmtGroup'), fmtHint: $('#fmtHint'),
+    modeGroup: $('#modeGroup'),
+    qualityPanel: $('#qualityPanel'), quality: $('#quality'), qualityOut: $('#qualityOut'), qualityNote: $('#qualityNote'),
+    targetPanel: $('#targetPanel'), targetValue: $('#targetValue'), targetUnit: $('#targetUnit'),
+    targetPresets: $('#targetPresets'), targetError: $('#targetError'), targetNote: $('#targetNote'),
+    minQuality: $('#minQuality'), minQOut: $('#minQOut'),
+    resizeGroup: $('#resizeGroup'), customWrap: $('#customWrap'), customWidth: $('#customWidth'), customError: $('#customError'),
+    fileInput: $('#fileInput'), dropZone: $('#dropZone'), pasteKey: $('#pasteKey'),
+    toolbar: $('#toolbar'), sumCount: $('#sumCount'), sumSize: $('#sumSize'), progressBar: $('#progressBar'),
+    zipBtn: $('#zipBtn'), clearBtn: $('#clearBtn'), addMoreBtn: $('#addMoreBtn'),
+    list: $('#list'), dragOverlay: $('#dragOverlay'),
+    modal: $('#modal'), modalTitle: $('#modalTitle'), modalImg: $('#modalImg'), modalInfo: $('#modalInfo'),
+    modalDownload: $('#modalDownload'), modalClose: $('#modalClose'),
+    toasts: $('#toasts'), compatBanner: $('#compatBanner')
+  };
+
+  /* ------------------------------------------------------------------
+   * 工具函式
+   * ------------------------------------------------------------------ */
+  function AppError(message, opts) {
+    var e = new Error(message);
+    opts = opts || {};
+    e.name = opts.memory ? 'MemoryError' : 'AppError';
+    e.userMessage = message;
+    e.fatal = !!opts.fatal;
+    return e;
+  }
+
+  function isMemoryError(e) {
+    if (!e) return false;
+    if (e.name === 'MemoryError' || e instanceof RangeError) return true;
+    var m = String(e.message || e);
+    return /out of memory|memory|allocation failed|array buffer allocation/i.test(m);
+  }
+
+  function friendlyError(e) {
+    if (isMemoryError(e)) {
+      return '瀏覽器記憶體不足或圖片尺寸過大。建議改用「長邊 1920px」等縮小選項、減少一次處理的張數，或關閉其他分頁後按「重試」。';
+    }
+    if (e && e.userMessage) return e.userMessage;
+    return '處理失敗：' + ((e && e.message) || String(e));
+  }
+
+  function fmtBytes(n) {
+    if (n == null || isNaN(n)) return '—';
+    if (n < 1024) return n + ' B';
+    var kb = n / 1024;
+    if (kb < 1024) return (kb < 10 ? kb.toFixed(1) : Math.round(kb)) + ' KB';
+    var mb = kb / 1024;
+    if (mb < 1024) return (mb < 100 ? mb.toFixed(1) : Math.round(mb)) + ' MB';
+    return (mb / 1024).toFixed(2) + ' GB';
+  }
+
+  function changeText(orig, out) {
+    if (!orig) return { text: '', cls: '' };
+    var r = (1 - out / orig) * 100;
+    if (r >= 0) return { text: '減少 ' + r.toFixed(1) + '%', cls: 'text-emerald-700' };
+    return { text: '增加 ' + (-r).toFixed(1) + '%', cls: 'text-amber-700' };
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+  }
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  function stripExt(name) {
+    var base = String(name || '').replace(/\.[^.\\/]*$/, '');
+    return base || 'image';
+  }
+  function sanitizeName(name) {
+    var s = String(name).replace(/[\\/:*?"<>|\u0000-\u001F]/g, '_').replace(/^\.+/, '').trim();
+    return s || 'image';
+  }
+  function getExt(name) {
+    var m = String(name || '').match(/\.([^.\\/]+)$/);
+    return m ? m[1].toLowerCase() : '';
+  }
+
+  function canEncodeWebP() {
+    try {
+      var c = document.createElement('canvas');
+      c.width = c.height = 1;
+      return c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+    } catch (e) { return false; }
+  }
+
+  function readHead(file, n) {
+    var blob = file.slice(0, n);
+    if (blob.arrayBuffer) return blob.arrayBuffer();
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(fr.error); };
+      fr.readAsArrayBuffer(blob);
+    });
+  }
+
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+
+  /* ------------------------------------------------------------------
+   * Toast
+   * ------------------------------------------------------------------ */
+  function toast(msg, type) {
+    type = type || 'info';
+    var colors = {
+      info: 'bg-slate-900 text-white',
+      success: 'bg-emerald-600 text-white',
+      error: 'bg-rose-600 text-white',
+      warn: 'bg-amber-500 text-white'
+    };
+    var t = document.createElement('div');
+    t.className = 'toast-in pointer-events-auto max-w-md w-full sm:w-auto rounded-xl px-4 py-2.5 shadow-lg text-sm ' + (colors[type] || colors.info);
+    t.textContent = msg;
+    el.toasts.appendChild(t);
+    setTimeout(function () {
+      t.style.transition = 'opacity .3s';
+      t.style.opacity = '0';
+      setTimeout(function () { t.remove(); }, 300);
+    }, type === 'error' ? 7000 : 3500);
+  }
+
+  /* ------------------------------------------------------------------
+   * CDN 函式庫延遲載入（含備援網址）
+   * ------------------------------------------------------------------ */
+  var libPromises = {};
+  function injectScript(url) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      var timer = setTimeout(function () { s.remove(); reject(new Error('timeout')); }, 45000);
+      s.src = url;
+      s.async = true;
+      s.onload = function () { clearTimeout(timer); resolve(); };
+      s.onerror = function () { clearTimeout(timer); s.remove(); reject(new Error('load error')); };
+      document.head.appendChild(s);
+    });
+  }
+  function loadLib(key) {
+    var lib = CDN[key];
+    if (window[lib.global]) return Promise.resolve(window[lib.global]);
+    if (libPromises[key]) return libPromises[key];
+    libPromises[key] = (async function () {
+      for (var i = 0; i < lib.urls.length; i++) {
+        try {
+          await injectScript(lib.urls[i]);
+          if (window[lib.global]) return window[lib.global];
+        } catch (e) { /* 換下一個 CDN */ }
+      }
+      delete libPromises[key];
+      throw AppError('無法載入' + lib.label + '，請確認網路連線（首次使用需從 CDN 下載）後再按「重試」。');
+    })();
+    return libPromises[key];
+  }
+
+  /* ------------------------------------------------------------------
+   * 格式偵測（依檔頭 magic bytes，不依賴副檔名或 MIME）
+   * ------------------------------------------------------------------ */
+  async function sniff(file) {
+    var ext = getExt(file.name);
+    var b;
+    try { b = new Uint8Array(await readHead(file, 64)); } catch (e) { b = new Uint8Array(0); }
+    function str(o, l) {
+      var s = '';
+      for (var i = o; i < o + l && i < b.length; i++) s += String.fromCharCode(b[i]);
+      return s;
+    }
+    if (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return { label: ext === 'jpg' ? 'JPG' : 'JPEG', heic: false };
+    if (b.length >= 4 && b[0] === 0x89 && str(1, 3) === 'PNG') return { label: 'PNG', heic: false };
+    if (str(0, 4) === 'RIFF' && str(8, 4) === 'WEBP') return { label: 'WebP', heic: false };
+    if (str(0, 2) === 'BM' && b.length > 14) return { label: 'BMP', heic: false };
+    if (str(4, 4) === 'ftyp') {
+      var boxSize = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0;
+      var brands = [str(8, 4)];
+      for (var i = 16; i + 4 <= Math.min(boxSize || 32, b.length); i += 4) brands.push(str(i, 4));
+      var heicBrands = ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs'];
+      if (brands.some(function (x) { return heicBrands.indexOf(x) >= 0; })) return { label: ext === 'heif' ? 'HEIF' : 'HEIC', heic: true };
+      if (brands.indexOf('avif') >= 0 || brands.indexOf('avis') >= 0) return { label: 'AVIF', heic: false };
+      if (brands.indexOf('mif1') >= 0 || brands.indexOf('msf1') >= 0) return { label: 'HEIF', heic: true };
+    }
+    if (str(0, 3) === 'GIF') return { label: 'GIF', heic: false };
+    // 檔頭無法辨識：依副檔名 / MIME 嘗試（若實際損壞會在解碼時提示）
+    var t = (file.type || '').toLowerCase();
+    if (/heic|heif/.test(t) || ext === 'heic' || ext === 'heif') return { label: (ext || 'heic').toUpperCase(), heic: true };
+    if (['jpg', 'jpeg', 'png', 'webp', 'bmp'].indexOf(ext) >= 0) return { label: ext.toUpperCase(), heic: false };
+    return null;
+  }
+
+  /* ------------------------------------------------------------------
+   * 影像解碼
+   * ------------------------------------------------------------------ */
+  async function loadDrawable(blob) {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        var bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+        if (bmp.width && bmp.height) {
+          return { src: bmp, w: bmp.width, h: bmp.height, close: function () { try { bmp.close(); } catch (e) {} } };
+        }
+        try { bmp.close(); } catch (e) {}
+      } catch (e) { /* 改用 <img> 解碼 */ }
+    }
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.decoding = 'async';
+      var timer = setTimeout(function () {
+        URL.revokeObjectURL(url); img.removeAttribute('src');
+        reject(new Error('decode timeout'));
+      }, 60000);
+      img.onload = function () {
+        clearTimeout(timer);
+        if (!img.naturalWidth || !img.naturalHeight) { URL.revokeObjectURL(url); reject(new Error('empty image')); return; }
+        resolve({
+          src: img, w: img.naturalWidth, h: img.naturalHeight,
+          close: function () { URL.revokeObjectURL(url); img.removeAttribute('src'); }
+        });
+      };
+      img.onerror = function () { clearTimeout(timer); URL.revokeObjectURL(url); reject(new Error('decode error')); };
+      img.src = url;
+    });
+  }
+
+  async function getDrawable(item, check) {
+    if (item.decodedBlob) return loadDrawable(item.decodedBlob);
+
+    if (!item.heic) {
+      try { return await loadDrawable(item.file); }
+      catch (e) {
+        if (isMemoryError(e)) throw e;
+        throw AppError('無法讀取此圖片，檔案可能已損壞或格式不正確。', { fatal: true });
+      }
+    }
+
+    // HEIC / HEIF：先試瀏覽器原生解碼（Safari 17+ 支援），失敗再用 heic2any
+    if (item.nativeOk !== false) {
+      try {
+        var nd = await loadDrawable(item.file);
+        item.nativeOk = true;
+        return nd;
+      } catch (e) { item.nativeOk = false; }
+    }
+
+    check();
+    item.state = 'decoding';
+    updateCard(item);
+
+    var lib = await loadLib('heic2any');
+    var fn = typeof lib === 'function' ? lib : (lib && lib.default);
+    if (typeof fn !== 'function') throw AppError('HEIC 解碼元件載入異常，請重新整理頁面後再試。');
+
+    var out;
+    try {
+      out = await fn({ blob: item.file, toType: 'image/png' });
+    } catch (e) {
+      if (isMemoryError(e)) throw AppError('解碼 HEIC 時記憶體不足', { memory: true });
+      var detail = e && (e.message || e.code) ? '（' + (e.message || ('code ' + e.code)) + '）' : '';
+      throw AppError('HEIC 解碼失敗，檔案可能已損壞或為不支援的 HEIC 變體' + detail + '。', { fatal: true });
+    }
+    var blob = Array.isArray(out) ? out[0] : out;
+    if (!blob || !blob.size) throw AppError('HEIC 解碼失敗：未取得任何影像資料。', { fatal: true });
+    item.decodedBlob = blob; // 快取解碼結果，之後調整設定不需重新解碼
+    check();
+    return loadDrawable(blob);
+  }
+
+  /* ------------------------------------------------------------------
+   * Canvas 繪製與編碼
+   * ------------------------------------------------------------------ */
+  function makeCanvas(w, h) {
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+  function get2d(c) {
+    var ctx = null;
+    try { ctx = c.getContext('2d'); } catch (e) { ctx = null; }
+    if (!ctx || c.width === 0 || c.height === 0) {
+      throw AppError('無法建立 ' + c.width + '×' + c.height + ' 的畫布', { memory: true });
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    return ctx;
+  }
+  function freeCanvas(c) { if (c) { c.width = 0; c.height = 0; } }
+
+  // 分段減半縮小，大幅縮圖時畫質更佳
+  function drawScaled(src, sw, sh, tw, th, fillWhite) {
+    var cur = src, cw = sw, ch = sh;
+    try {
+      while (cw >= tw * 2 && ch >= th * 2) {
+        var nw = Math.max(tw, Math.round(cw / 2));
+        var nh = Math.max(th, Math.round(ch / 2));
+        if (nw * nh > LIMITS.maxPixels) break;
+        var tmp = makeCanvas(nw, nh);
+        get2d(tmp).drawImage(cur, 0, 0, cw, ch, 0, 0, nw, nh);
+        if (cur !== src) freeCanvas(cur);
+        cur = tmp; cw = nw; ch = nh;
+      }
+      var out = makeCanvas(tw, th);
+      var ctx = get2d(out);
+      if (fillWhite) {
+        // JPG 不支援透明：先鋪滿白色，避免透明區變黑
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, tw, th);
+      }
+      ctx.drawImage(cur, 0, 0, cw, ch, 0, 0, tw, th);
+      return out;
+    } finally {
+      if (cur !== src) freeCanvas(cur);
+    }
+  }
+
+  function encode(canvas, type, quality) {
+    return new Promise(function (resolve, reject) {
+      try {
+        canvas.toBlob(function (b) {
+          if (!b) { reject(AppError('圖片編碼失敗', { memory: true })); return; }
+          if (b.type && b.type !== type) {
+            reject(AppError('此瀏覽器不支援輸出 ' + type.replace('image/', '').toUpperCase() + ' 格式，請改選其他格式。'));
+            return;
+          }
+          resolve(b);
+        }, type, quality);
+      } catch (e) { reject(e); }
+    });
+  }
+
+  function computeDims(w, h, s) {
+    var scale = 1;
+    if (s.resize === '1920' || s.resize === '1280') {
+      var L = Number(s.resize), m = Math.max(w, h);
+      if (m > L) scale = L / m;
+    } else if (s.resize === 'custom') {
+      var cw = Number(s.customWidth);
+      if (cw > 0 && w > cw) scale = cw / w;
+    }
+    var tw = Math.max(1, Math.round(w * scale));
+    var th = Math.max(1, Math.round(h * scale));
+    var capped = false;
+    if (tw * th > LIMITS.maxPixels) {
+      var f = Math.sqrt(LIMITS.maxPixels / (tw * th));
+      tw = Math.max(1, Math.floor(tw * f)); th = Math.max(1, Math.floor(th * f));
+      capped = true;
+    }
+    if (Math.max(tw, th) > LIMITS.maxSide) {
+      var f2 = LIMITS.maxSide / Math.max(tw, th);
+      tw = Math.max(1, Math.floor(tw * f2)); th = Math.max(1, Math.floor(th * f2));
+      capped = true;
+    }
+    return { w: tw, h: th, capped: capped };
+  }
+
+  function targetBytes(s) {
+    return Math.max(1024, Math.round(Number(s.targetValue) * (s.targetUnit === 'MB' ? 1048576 : 1024)));
+  }
+
+  async function convert(d, s, check) {
+    var type = MIME[s.format];
+    var fill = s.format === 'jpg';
+    var base = computeDims(d.w, d.h, s);
+
+    if (s.mode === 'quality') {
+      var c = drawScaled(d.src, d.w, d.h, base.w, base.h, fill);
+      try {
+        var lossless = s.format === 'png';
+        var blob = await encode(c, type, lossless ? undefined : clamp(s.quality, 1, 100) / 100);
+        return { blob: blob, w: base.w, h: base.h, q: lossless ? null : s.quality, shrunk: false, capped: base.capped, mode: 'quality' };
+      } finally { freeCanvas(c); }
+    }
+    return encodeToTarget(d, base, s, type, fill, check);
+  }
+
+  // 目標大小模式：二分搜尋最高畫質；最低畫質仍超過時，等比例縮小解析度
+  async function encodeToTarget(d, base, s, type, fill, check) {
+    var target = targetBytes(s);
+    var lossy = s.format !== 'png';
+    var minQ = clamp(Math.round(s.minQuality) || 1, 1, 99);
+    var scale = 1;
+
+    for (var attempt = 0; attempt < 20; attempt++) {
+      var w = Math.max(1, Math.round(base.w * scale));
+      var h = Math.max(1, Math.round(base.h * scale));
+      var c = drawScaled(d.src, d.w, d.h, w, h, fill);
+      var lastSize;
+      try {
+        var meta = { w: w, h: h, shrunk: scale < 1, capped: base.capped, mode: 'target', target: target };
+        if (lossy) {
+          var top = await encode(c, type, 1); check();
+          if (top.size <= target) return Object.assign({ blob: top, q: 100 }, meta);
+
+          var bestB = await encode(c, type, minQ / 100); check();
+          if (bestB.size <= target) {
+            var lo = minQ, hi = 100, bestQ = minQ;
+            while (hi - lo > 1) {
+              var mid = (lo + hi) >> 1;
+              var bm = await encode(c, type, mid / 100); check();
+              if (bm.size <= target) { lo = mid; bestB = bm; bestQ = mid; } else { hi = mid; }
+            }
+            return Object.assign({ blob: bestB, q: bestQ }, meta);
+          }
+          lastSize = bestB.size;
+        } else {
+          var pb = await encode(c, type); check();
+          if (pb.size <= target) return Object.assign({ blob: pb, q: null }, meta);
+          lastSize = pb.size;
+        }
+      } finally { freeCanvas(c); }
+
+      // 依面積與檔案大小約略成正比的關係估算下一個縮放比例
+      var f = clamp(Math.sqrt(target / lastSize) * 0.97, 0.3, 0.95);
+      scale *= f;
+      if (Math.round(base.w * scale) < 8 || Math.round(base.h * scale) < 8) break;
+      await tick();
+      check();
+    }
+    throw AppError('無法壓縮至 ' + fmtBytes(target) + ' 以下（解析度已縮到極小仍超過），請調高檔案大小上限。');
+  }
+
+  async function makeThumb(item, d) {
+    try {
+      var L = 240, k = Math.min(1, L / Math.max(d.w, d.h));
+      var tw = Math.max(1, Math.round(d.w * k)), th = Math.max(1, Math.round(d.h * k));
+      var c = drawScaled(d.src, d.w, d.h, tw, th, false);
+      try {
+        var b = await encode(c, 'image/png');
+        if (!item.removed) item.thumbUrl = URL.createObjectURL(b);
+      } finally { freeCanvas(c); }
+    } catch (e) { /* 縮圖失敗不影響轉檔 */ }
+  }
+
+  /* ------------------------------------------------------------------
+   * 處理佇列（一次處理一張，避免記憶體爆量）
+   * ------------------------------------------------------------------ */
+  async function pump() {
+    if (state.running) return;
+    state.running = true;
+    updateSummary();
+    try {
+      while (!state.hold) {
+        var item = null;
+        for (var i = 0; i < state.items.length; i++) {
+          if (state.items[i].state === 'queued') { item = state.items[i]; break; }
+        }
+        if (!item) break;
+        await processItem(item);
+        await tick();
+      }
+    } finally {
+      state.running = false;
+      updateSummary();
+    }
+  }
+
+  async function processItem(item) {
+    var myGen = state.gen;
+    var s = Object.assign({}, state.settings);
+    function stale() { return item.removed || myGen !== state.gen; }
+    function check() { if (stale()) throw CANCELLED; }
+    var d = null;
+
+    try {
+      item.state = (item.heic && !item.decodedBlob && item.nativeOk === false) ? 'decoding' : 'processing';
+      updateCard(item);
+
+      d = await getDrawable(item, check);
+      check();
+      item.srcW = d.w; item.srcH = d.h;
+      if (!item.thumbUrl) { await makeThumb(item, d); check(); }
+
+      item.state = 'processing';
+      updateCard(item);
+      await tick();
+      check();
+
+      var out = await convert(d, s, check);
+      check();
+
+      if (item.result && item.result.url) URL.revokeObjectURL(item.result.url);
+      out.url = URL.createObjectURL(out.blob);
+      out.format = s.format;
+      item.result = out;
+      item.state = 'done';
+      item.error = '';
+    } catch (e) {
+      if (e === CANCELLED || stale()) return;
+      if (window.console) console.error('[轉檔錯誤]', item.name, e);
+      item.state = 'error';
+      item.error = friendlyError(e);
+      if (e && e.fatal) item.fatal = true;
+      if (item.result) { URL.revokeObjectURL(item.result.url); item.result = null; }
+    } finally {
+      if (d) d.close();
+      // 安全網：設定已變更但此項目狀態仍停在處理中 → 重新排入佇列
+      if (!item.removed && myGen !== state.gen && !item.fatal &&
+          (item.state === 'processing' || item.state === 'decoding')) {
+        item.state = 'queued';
+      }
+      if (!item.removed) updateCard(item);
+      updateSummary();
+    }
+  }
+
+  var reprocTimer = null;
+  function scheduleReprocess(delay) {
+    state.gen++;
+    state.hold = true;
+    state.items.forEach(function (it) {
+      if (!it.fatal && !it.removed) {
+        it.state = 'queued';
+        it.error = '';
+        updateCard(it);
+      }
+    });
+    updateSummary();
+    clearTimeout(reprocTimer);
+    reprocTimer = setTimeout(function () {
+      state.hold = false;
+      pump();
+    }, delay || 0);
+  }
+
+  /* ------------------------------------------------------------------
+   * 檔案加入
+   * ------------------------------------------------------------------ */
+  async function addFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []).filter(Boolean);
+    if (!files.length) return 0;
+
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var item = {
+        id: nextId++, file: f, name: f.name || ('image_' + stamp()), size: f.size || 0,
+        label: (getExt(f.name) || '?').toUpperCase(), heic: false,
+        state: 'queued', fatal: false, error: '', result: null,
+        decodedBlob: null, nativeOk: undefined, thumbUrl: null,
+        srcW: 0, srcH: 0, outName: '', removed: false, el: null
+      };
+      if (!f.size) {
+        item.state = 'error'; item.fatal = true;
+        item.error = '無法讀取：這可能是資料夾或空白（0 位元組）的檔案。';
+      } else if (f.size > MAX_FILE_BYTES) {
+        item.state = 'error'; item.fatal = true;
+        item.error = '檔案過大（超過 ' + fmtBytes(MAX_FILE_BYTES) + '），瀏覽器可能無法處理。';
+      } else {
+        var info = await sniff(f);
+        if (!info) {
+          item.state = 'error'; item.fatal = true;
+          item.error = '不支援的檔案格式。支援：HEIC、HEIF、JPG、JPEG、PNG、WebP、BMP。';
+        } else {
+          item.label = info.label;
+          item.heic = !!info.heic;
+        }
+      }
+      state.items.push(item);
+      createCard(item);
+    }
+    assignOutputNames();
+    updateSummary();
+    if (state.items.length > 60) toast('照片數量較多，處理時間與記憶體用量會增加，請耐心等候。', 'warn');
+    pump();
+    return files.length;
+  }
+
+  // 產生輸出檔名（JPG 一律大寫 .JPG），並處理同名衝突
+  function assignOutputNames() {
+    var used = {};
+    var ext = EXT[state.settings.format];
+    state.items.forEach(function (it) {
+      var base = sanitizeName(stripExt(it.name));
+      var name = base + ext, k = 2;
+      while (used[name.toLowerCase()]) { name = base + '_' + (k++) + ext; }
+      used[name.toLowerCase()] = true;
+      it.outName = name;
+    });
+    state.items.forEach(updateCard);
+  }
+
+  function removeItem(item) {
+    item.removed = true;
+    if (item.result && item.result.url) URL.revokeObjectURL(item.result.url);
+    if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
+    item.result = null; item.decodedBlob = null; item.file = null;
+    if (item.el) item.el.remove();
+    var idx = state.items.indexOf(item);
+    if (idx >= 0) state.items.splice(idx, 1);
+  }
+
+  /* ------------------------------------------------------------------
+   * 卡片 UI
+   * ------------------------------------------------------------------ */
+  var STATUS = {
+    queued: ['等待中', 'bg-slate-100 text-slate-600', false],
+    decoding: ['HEIC 解碼中…', 'bg-amber-100 text-amber-800', true],
+    processing: ['轉換中…', 'bg-sky-100 text-sky-800', true],
+    done: ['完成', 'bg-emerald-100 text-emerald-800', false],
+    error: ['錯誤', 'bg-rose-100 text-rose-700', false]
+  };
+
+  function createCard(item) {
+    var c = document.createElement('article');
+    c.className = 'card-in bg-white rounded-2xl border border-slate-200 shadow-sm p-3 flex gap-3';
+    c.dataset.id = item.id;
+    c.innerHTML =
+      '<button type="button" data-act="preview" class="thumb checker relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden ring-1 ring-slate-200 grid place-items-center" aria-label="預覽">' +
+        '<img alt="" class="w-full h-full object-cover" hidden>' +
+        '<span class="ph text-slate-300"><svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>' +
+      '</button>' +
+      '<div class="min-w-0 flex-1 flex flex-col">' +
+        '<div class="flex items-start gap-2">' +
+          '<p class="name flex-1 min-w-0 truncate text-sm font-semibold text-slate-900"></p>' +
+          '<button type="button" data-act="remove" class="shrink-0 -mt-1 -mr-1 w-7 h-7 rounded-full grid place-items-center text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="移除">' +
+            '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">' +
+          '<span class="fmt px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono font-semibold"></span>' +
+          '<span class="dims text-slate-500 tabular-nums"></span>' +
+          '<span class="status inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-medium"></span>' +
+        '</div>' +
+        '<p class="sizes mt-1.5 text-sm text-slate-700 tabular-nums"></p>' +
+        '<p class="detail text-xs text-slate-500 mt-0.5"></p>' +
+        '<p class="err text-xs text-rose-600 mt-1 leading-relaxed" hidden></p>' +
+        '<div class="mt-auto pt-2 flex gap-2">' +
+          '<button type="button" data-act="download" class="dl flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed">' +
+            '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>' +
+            '<span class="dlname truncate"></span>' +
+          '</button>' +
+          '<button type="button" data-act="retry" class="retry px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50" hidden>重試</button>' +
+        '</div>' +
+      '</div>';
+    item.el = c;
+    el.list.appendChild(c);
+    updateCard(item);
+  }
+
+  function updateCard(item) {
+    var c = item.el;
+    if (!c || item.removed) return;
+    var q = function (s) { return c.querySelector(s); };
+
+    var nameEl = q('.name');
+    nameEl.textContent = item.name;
+    nameEl.title = item.name;
+    q('.fmt').textContent = item.label;
+    q('.dims').textContent = item.srcW ? (item.srcW + ' × ' + item.srcH) : '';
+
+    var st = STATUS[item.state] || STATUS.queued;
+    var stEl = q('.status');
+    stEl.className = 'status inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-medium ' + st[1];
+    stEl.innerHTML = (st[2] ? '<span class="inline-block w-3 h-3 border-2 border-current border-r-transparent rounded-full animate-spin"></span>' : '') + escapeHtml(st[0]);
+
+    var img = q('.thumb img');
+    if (item.thumbUrl && img.getAttribute('src') !== item.thumbUrl) {
+      img.src = item.thumbUrl;
+      img.hidden = false;
+      q('.ph').hidden = true;
+    }
+
+    var sizes = q('.sizes'), detail = q('.detail');
+    var orig = '原始 ' + fmtBytes(item.size);
+    if (item.state === 'done' && item.result) {
+      var r = item.result, ch = changeText(item.size, r.blob.size);
+      sizes.innerHTML = escapeHtml(orig) + ' → 轉檔後 <b class="text-slate-900">' + fmtBytes(r.blob.size) + '</b>，<span class="font-medium ' + ch.cls + '">' + ch.text + '</span>';
+      var parts = ['輸出 ' + r.w + ' × ' + r.h, FMT_LABEL[r.format]];
+      if (r.q == null) parts.push('無損');
+      else parts.push('畫質 ' + r.q + '%');
+      if (r.mode === 'target') parts.push('上限 ' + fmtBytes(r.target));
+      if (r.shrunk) parts.push('已自動縮小解析度以符合大小上限');
+      if (r.capped) parts.push('因瀏覽器畫布限制已縮小');
+      detail.textContent = parts.join(' · ');
+    } else if (item.state === 'error') {
+      sizes.textContent = orig;
+      detail.textContent = '';
+    } else {
+      sizes.innerHTML = escapeHtml(orig) + ' → <span class="text-slate-400">計算中…</span>';
+      detail.textContent = '';
+    }
+
+    var err = q('.err');
+    err.hidden = !(item.state === 'error' && item.error);
+    err.textContent = item.error || '';
+
+    var dl = q('.dl');
+    dl.disabled = !(item.state === 'done' && item.result);
+    dl.hidden = item.state === 'error';
+    dl.title = item.outName ? '下載 ' + item.outName : '下載';
+    q('.dlname').textContent = item.outName ? '下載 ' + item.outName : '下載';
+    q('.retry').hidden = item.state !== 'error';
+  }
+
+  function updateSummary() {
+    var items = state.items;
+    var total = items.length, done = 0, errs = 0, o = 0, n = 0;
+    items.forEach(function (it) {
+      if (it.state === 'done' && it.result) { done++; o += it.size; n += it.result.blob.size; }
+      else if (it.state === 'error') errs++;
+    });
+    var pending = total - done - errs;
+    el.toolbar.hidden = total === 0;
+
+    var txt = '共 ' + total + ' 張 · 完成 ' + done;
+    if (pending) txt += ' · 處理中 ' + pending;
+    if (errs) txt += ' · 錯誤 ' + errs;
+    el.sumCount.textContent = txt;
+
+    if (done) {
+      var ch = changeText(o, n);
+      el.sumSize.innerHTML = '原始 ' + fmtBytes(o) + ' → 轉檔後 <b class="text-slate-900">' + fmtBytes(n) + '</b>，<span class="font-medium ' + ch.cls + '">' + ch.text + '</span>';
+    } else {
+      el.sumSize.textContent = pending ? '正在計算轉檔後大小…' : '尚無可下載的照片';
+    }
+    el.progressBar.style.width = (total ? ((done + errs) / total) * 100 : 0) + '%';
+
+    if (!state.zipping) {
+      el.zipBtn.textContent = '全部打包下載 (.ZIP)';
+      el.zipBtn.disabled = done === 0 || pending > 0;
+      el.zipBtn.title = pending > 0 ? '請等待所有照片處理完成' : (done === 0 ? '尚無完成的照片' : '');
+    }
+  }
+
+  /* ------------------------------------------------------------------
+   * ZIP 打包
+   * ------------------------------------------------------------------ */
+  async function downloadZip() {
+    var done = state.items.filter(function (it) { return it.state === 'done' && it.result; });
+    if (!done.length || state.zipping) return;
+    var errs = state.items.filter(function (it) { return it.state === 'error'; }).length;
+    state.zipping = true;
+    el.zipBtn.disabled = true;
+    el.zipBtn.textContent = '載入打包元件…';
+    try {
+      var JSZipLib = await loadLib('jszip');
+      var zip = new JSZipLib();
+      done.forEach(function (it) { zip.file(it.outName, it.result.blob, { binary: true }); });
+      el.zipBtn.textContent = '打包中 0%';
+      // 圖片本身已壓縮，使用 STORE 不再二次壓縮以加快速度
+      var blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true }, function (meta) {
+        el.zipBtn.textContent = '打包中 ' + Math.floor(meta.percent) + '%';
+      });
+      downloadBlob(blob, 'converted_photos_' + stamp() + '.zip');
+      toast('已打包 ' + done.length + ' 張照片（' + fmtBytes(blob.size) + '）' + (errs ? '，已略過 ' + errs + ' 張錯誤的檔案' : ''), 'success');
+    } catch (e) {
+      if (window.console) console.error(e);
+      toast(isMemoryError(e) ? '打包時記憶體不足，請減少照片數量，或改為逐張下載。' : friendlyError(e), 'error');
+    } finally {
+      state.zipping = false;
+      updateSummary();
+    }
+  }
+
+  /* ------------------------------------------------------------------
+   * 預覽視窗
+   * ------------------------------------------------------------------ */
+  var modalItem = null;
+  function openPreview(item) {
+    var url = (item.result && item.result.url) || item.thumbUrl;
+    if (!url) { toast('照片尚在處理中，請稍候。'); return; }
+    modalItem = item;
+    el.modalTitle.textContent = item.result ? item.outName : item.name;
+    el.modalImg.src = url;
+    if (item.result) {
+      var ch = changeText(item.size, item.result.blob.size);
+      el.modalInfo.textContent = item.result.w + ' × ' + item.result.h + ' · 原始 ' + fmtBytes(item.size) + ' → ' + fmtBytes(item.result.blob.size) + '，' + ch.text;
+    } else {
+      el.modalInfo.textContent = '縮圖預覽（尚未完成轉檔）';
+    }
+    el.modalDownload.disabled = !item.result;
+    el.modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    el.modalClose.focus();
+  }
+  function closePreview() {
+    el.modal.hidden = true;
+    el.modalImg.removeAttribute('src');
+    document.body.style.overflow = '';
+    modalItem = null;
+  }
+
+  /* ------------------------------------------------------------------
+   * 設定
+   * ------------------------------------------------------------------ */
+  function loadSettings() {
+    var s = Object.assign({}, DEFAULTS);
+    try {
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if (raw) {
+        var v = JSON.parse(raw);
+        if (MIME[v.format]) s.format = v.format;
+        if (v.mode === 'quality' || v.mode === 'target') s.mode = v.mode;
+        if (v.quality >= 1 && v.quality <= 100) s.quality = Math.round(v.quality);
+        if (v.targetValue > 0) s.targetValue = Number(v.targetValue);
+        if (v.targetUnit === 'KB' || v.targetUnit === 'MB') s.targetUnit = v.targetUnit;
+        if (v.minQuality >= 1 && v.minQuality <= 90) s.minQuality = Math.round(v.minQuality);
+        if (['original', '1920', '1280', 'custom'].indexOf(v.resize) >= 0) s.resize = v.resize;
+        if (v.customWidth >= 16 && v.customWidth <= 16384) s.customWidth = Math.round(v.customWidth);
+      }
+    } catch (e) { /* 無痕模式等情況忽略 */ }
+    return s;
+  }
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch (e) {}
+  }
+
+  function setChecked(group, value) {
+    Array.prototype.forEach.call(group.querySelectorAll('[data-value]'), function (b) {
+      b.setAttribute('aria-checked', String(b.dataset.value === value));
+    });
+  }
+
+  function syncUI() {
+    var s = state.settings;
+    setChecked(el.fmtGroup, s.format);
+    setChecked(el.modeGroup, s.mode);
+    setChecked(el.resizeGroup, s.resize);
+    el.fmtHint.textContent = FMT_HINT[s.format];
+
+    el.qualityPanel.hidden = s.mode !== 'quality';
+    el.targetPanel.hidden = s.mode !== 'target';
+    el.quality.value = s.quality;
+    el.qualityOut.textContent = s.quality;
+    el.quality.disabled = s.format === 'png';
+    el.quality.style.opacity = s.format === 'png' ? '.4' : '';
+    el.qualityNote.hidden = s.format !== 'png';
+    el.targetNote.hidden = s.format !== 'png';
+
+    if (document.activeElement !== el.targetValue) el.targetValue.value = s.targetValue;
+    el.targetUnit.value = s.targetUnit;
+    el.minQuality.value = s.minQuality;
+    el.minQOut.textContent = s.minQuality;
+
+    el.customWrap.hidden = s.resize !== 'custom';
+    if (document.activeElement !== el.customWidth) el.customWidth.value = s.customWidth;
+  }
+
+  function changeSetting(patch, delay) {
+    var formatChanged = patch.format && patch.format !== state.settings.format;
+    Object.assign(state.settings, patch);
+    saveSettings();
+    syncUI();
+    if (formatChanged) assignOutputNames();
+    if (state.items.length) scheduleReprocess(delay == null ? 60 : delay);
+  }
+
+  function bindRadio(group, key) {
+    group.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-value]');
+      if (!b || b.disabled || state.settings[key] === b.dataset.value) return;
+      var p = {}; p[key] = b.dataset.value;
+      changeSetting(p);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * 事件綁定
+   * ------------------------------------------------------------------ */
+  function init() {
+    // 相容性檢查
+    var missing = [];
+    if (!window.Blob || !window.URL || !URL.createObjectURL) missing.push('Blob / URL');
+    if (!HTMLCanvasElement.prototype.toBlob) missing.push('Canvas.toBlob');
+    if (!window.Promise) missing.push('Promise');
+    if (missing.length) {
+      el.compatBanner.hidden = false;
+      el.compatBanner.textContent = '您的瀏覽器版本過舊（缺少 ' + missing.join('、') + '），可能無法正常轉檔。請更新至最新版 Chrome、Edge、Safari 或 Firefox。';
+    }
+
+    // WebP 編碼支援檢查
+    if (!webpSupported) {
+      var wb = el.fmtGroup.querySelector('[data-value="webp"]');
+      wb.disabled = true;
+      wb.title = '此瀏覽器不支援輸出 WebP（例如部分 Safari 版本）';
+      if (state.settings.format === 'webp') state.settings.format = 'jpg';
+      FMT_HINT.webp += '（此瀏覽器不支援）';
+    }
+
+    el.pasteKey.textContent = isMac ? '⌘ + V' : 'Ctrl + V';
+    syncUI();
+
+    bindRadio(el.fmtGroup, 'format');
+    bindRadio(el.modeGroup, 'mode');
+    bindRadio(el.resizeGroup, 'resize');
+
+    el.quality.addEventListener('input', function () {
+      el.qualityOut.textContent = el.quality.value;
+      changeSetting({ quality: Number(el.quality.value) }, 300);
+    });
+    el.minQuality.addEventListener('input', function () {
+      el.minQOut.textContent = el.minQuality.value;
+      changeSetting({ minQuality: Number(el.minQuality.value) }, 400);
+    });
+
+    var tvTimer;
+    el.targetValue.addEventListener('input', function () {
+      clearTimeout(tvTimer);
+      var v = parseFloat(el.targetValue.value);
+      var ok = isFinite(v) && v > 0;
+      el.targetError.hidden = ok;
+      el.targetValue.classList.toggle('border-rose-400', !ok);
+      if (!ok) return;
+      tvTimer = setTimeout(function () { changeSetting({ targetValue: v }, 0); }, 500);
+    });
+    el.targetValue.addEventListener('blur', function () {
+      if (!(parseFloat(el.targetValue.value) > 0)) {
+        el.targetValue.value = state.settings.targetValue;
+        el.targetError.hidden = true;
+        el.targetValue.classList.remove('border-rose-400');
+      }
+    });
+    el.targetUnit.addEventListener('change', function () { changeSetting({ targetUnit: el.targetUnit.value }); });
+    el.targetPresets.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-v]');
+      if (!b) return;
+      el.targetError.hidden = true;
+      el.targetValue.classList.remove('border-rose-400');
+      el.targetValue.value = b.dataset.v;
+      changeSetting({ targetValue: Number(b.dataset.v), targetUnit: b.dataset.u });
+    });
+
+    var cwTimer;
+    el.customWidth.addEventListener('input', function () {
+      clearTimeout(cwTimer);
+      var v = parseInt(el.customWidth.value, 10);
+      var ok = isFinite(v) && v >= 16 && v <= 16384;
+      el.customError.hidden = ok;
+      el.customWidth.classList.toggle('border-rose-400', !ok);
+      if (!ok) return;
+      cwTimer = setTimeout(function () { changeSetting({ customWidth: v }, 0); }, 500);
+    });
+    el.customWidth.addEventListener('blur', function () {
+      var v = parseInt(el.customWidth.value, 10);
+      if (!(v >= 16 && v <= 16384)) {
+        el.customWidth.value = state.settings.customWidth;
+        el.customError.hidden = true;
+        el.customWidth.classList.remove('border-rose-400');
+      }
+    });
+
+    // 選擇檔案
+    function openPicker() { el.fileInput.click(); }
+    el.dropZone.addEventListener('click', openPicker);
+    el.dropZone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); }
+    });
+    el.addMoreBtn.addEventListener('click', openPicker);
+    el.fileInput.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(el.fileInput.files || []);
+      el.fileInput.value = '';
+      addFiles(files);
+    });
+
+    // 拖曳
+    var dragDepth = 0;
+    function hasFiles(e) {
+      var t = e.dataTransfer && e.dataTransfer.types;
+      return !!t && Array.prototype.indexOf.call(t, 'Files') >= 0;
+    }
+    document.addEventListener('dragenter', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth++;
+      el.dragOverlay.hidden = false;
+    });
+    document.addEventListener('dragover', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    });
+    document.addEventListener('dragleave', function (e) {
+      if (!hasFiles(e)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (!dragDepth) el.dragOverlay.hidden = true;
+    });
+    document.addEventListener('drop', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth = 0;
+      el.dragOverlay.hidden = true;
+      addFiles(e.dataTransfer.files);
+    });
+
+    // 剪貼簿貼上
+    document.addEventListener('paste', function (e) {
+      var dt = e.clipboardData;
+      if (!dt) return;
+      var files = [];
+      if (dt.items && dt.items.length) {
+        Array.prototype.forEach.call(dt.items, function (it) {
+          if (it.kind !== 'file') return;
+          var f = it.getAsFile();
+          if (f && (/^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name || ''))) files.push(f);
+        });
+      }
+      if (!files.length && dt.files && dt.files.length) {
+        files = Array.prototype.filter.call(dt.files, function (f) { return /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name || ''); });
+      }
+      if (!files.length) return;
+      e.preventDefault();
+      var st = stamp();
+      files = files.map(function (f, i) {
+        if (f.name && !/^image\.\w+$/i.test(f.name)) return f;
+        var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+        try { return new File([f], 'pasted_' + st + '_' + (i + 1) + '.' + ext, { type: f.type, lastModified: Date.now() }); }
+        catch (err) { return f; }
+      });
+      addFiles(files).then(function (n) { if (n) toast('已從剪貼簿貼上 ' + n + ' 張圖片', 'success'); });
+    });
+
+    // 卡片操作
+    el.list.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      var card = btn.closest('[data-id]');
+      var id = card && Number(card.dataset.id);
+      var item = state.items.filter(function (it) { return it.id === id; })[0];
+      if (!item) return;
+      var act = btn.dataset.act;
+      if (act === 'download' && item.result) {
+        downloadBlob(item.result.blob, item.outName);
+      } else if (act === 'preview') {
+        openPreview(item);
+      } else if (act === 'remove') {
+        removeItem(item);
+        assignOutputNames();
+        updateSummary();
+      } else if (act === 'retry') {
+        item.fatal = false;
+        item.error = '';
+        item.state = 'queued';
+        item.nativeOk = undefined;
+        updateCard(item);
+        updateSummary();
+        pump();
+      }
+    });
+
+    el.clearBtn.addEventListener('click', function () {
+      state.gen++;
+      state.items.slice().forEach(removeItem);
+      state.items = [];
+      updateSummary();
+      toast('已清除所有照片');
+    });
+    el.zipBtn.addEventListener('click', downloadZip);
+
+    // 預覽視窗
+    el.modalClose.addEventListener('click', closePreview);
+    el.modal.addEventListener('click', function (e) { if (e.target === el.modal) closePreview(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el.modal.hidden) closePreview(); });
+    el.modalDownload.addEventListener('click', function () {
+      if (modalItem && modalItem.result) downloadBlob(modalItem.result.blob, modalItem.outName);
+    });
+
+    // 全域錯誤保護
+    window.addEventListener('error', function (e) {
+      if (!e || !e.message) return;
+      if (window.console) console.error(e.error || e.message);
+      toast(isMemoryError(e.error || e) ? '瀏覽器記憶體不足，請減少照片數量或縮小解析度後重試。' : '發生未預期的錯誤：' + e.message, 'error');
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason;
+      if (r === CANCELLED) { e.preventDefault(); return; }
+      if (window.console) console.error(r);
+      toast(friendlyError(r), 'error');
+    });
+
+    updateSummary();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
