@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>照片轉檔壓縮工具｜HEIC 轉 JPG・PNG・WebP｜100% 本機處理不上傳</title>
-<meta name="description" content="免安裝、免註冊的線上照片轉檔與壓縮工具。支援 HEIC、HEIF、JPG、PNG、WebP、BMP 轉成 JPG / PNG / WebP，可調整畫質、指定檔案大小上限、縮放解析度並批次打包 ZIP 下載。所有運算都在瀏覽器內完成，照片絕不上傳。">
+<meta name="description" content="免安裝、免註冊的線上照片轉檔與壓縮工具。支援 HEIC、HEIF、iPhone ProRAW (DNG)、JPG、PNG、WebP、BMP 轉成 JPG / PNG / WebP，可調整畫質、指定檔案大小上限、縮放解析度並批次打包 ZIP 下載。所有運算都在瀏覽器內完成，照片絕不上傳。">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 
@@ -75,7 +75,7 @@
         </div>
         <div>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">照片轉檔與壓縮工具</h1>
-          <p class="text-sm text-slate-500 mt-0.5">HEIC・HEIF・JPG・PNG・WebP・BMP → JPG／PNG／WebP，批次轉檔、指定大小、一鍵打包</p>
+          <p class="text-sm text-slate-500 mt-0.5">HEIC・HEIF・DNG・JPG・PNG・WebP・BMP → JPG／PNG／WebP，批次轉檔、指定大小、一鍵打包</p>
         </div>
       </div>
       <div class="inline-flex items-center gap-2 self-start md:self-auto rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 px-3.5 py-2 text-sm font-medium">
@@ -175,7 +175,7 @@
 
   <!-- ============ Drop zone ============ -->
   <input id="fileInput" type="file" multiple hidden
-         accept=".heic,.heif,.jpg,.jpeg,.png,.webp,.bmp,image/heic,image/heif,image/jpeg,image/png,image/webp,image/bmp">
+         accept=".heic,.heif,.jpg,.jpeg,.png,.webp,.bmp,.dng,image/heic,image/heif,image/jpeg,image/png,image/webp,image/bmp,image/x-adobe-dng,image/dng">
   <section id="dropZone" role="button" tabindex="0" aria-label="選擇或拖曳照片"
            class="mt-5 rounded-2xl border-2 border-dashed border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer px-5 py-9 sm:py-12 text-center">
     <div class="mx-auto w-14 h-14 rounded-2xl bg-indigo-50 grid place-items-center">
@@ -183,7 +183,7 @@
     </div>
     <p class="mt-4 text-base sm:text-lg font-semibold text-slate-800">點擊選擇照片，或將照片拖曳到這裡</p>
     <p class="mt-1 text-sm text-slate-500">也可以直接按 <kbd id="pasteKey" class="px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-xs font-mono">Ctrl+V</kbd> 貼上剪貼簿中的圖片</p>
-    <p class="mt-3 text-xs text-slate-400">支援 HEIC・HEIF・JPG・JPEG・PNG・WebP・BMP，可一次多選</p>
+    <p class="mt-3 text-xs text-slate-400">支援 HEIC・HEIF・JPG・JPEG・PNG・WebP・BMP，以及 iPhone ProRAW（DNG），可一次多選</p>
   </section>
 
   <!-- ============ Toolbar (sticky) ============ -->
@@ -214,8 +214,8 @@
       <p class="text-slate-500 mt-1 leading-relaxed">照片只在你的瀏覽器記憶體中以 Canvas 處理，不會傳送到任何伺服器。關閉分頁後資料即消失。</p>
     </div>
     <div class="rounded-2xl bg-white border border-slate-200 p-4">
-      <p class="font-semibold text-slate-900">📱 iPhone HEIC 也能轉</p>
-      <p class="text-slate-500 mt-1 leading-relaxed">在 Chrome、Edge、Firefox 等不支援 HEIC 的瀏覽器中，會自動載入解碼元件在本機完成解碼。</p>
+      <p class="font-semibold text-slate-900">📱 iPhone HEIC、ProRAW 也能轉</p>
+      <p class="text-slate-500 mt-1 leading-relaxed">不支援 HEIC 的瀏覽器會自動載入新版解碼元件（支援 iOS 18 以後的照片）。DNG 則擷取檔案內嵌的預覽圖來轉檔，不解碼原始感光資料，無法調整曝光或白平衡。</p>
     </div>
     <div class="rounded-2xl bg-white border border-slate-200 p-4">
       <p class="font-semibold text-slate-900">🧩 相容舊系統</p>
@@ -267,9 +267,19 @@
    * 常數設定
    * ------------------------------------------------------------------ */
   var CDN = {
+    // 主要 HEIC 解碼器：heic-to 持續跟進 libheif 新版，可解 iOS 18 以後的 HEIC
+    heicTo: {
+      global: 'HeicTo',
+      label: 'HEIC 解碼元件',
+      urls: [
+        'https://cdn.jsdelivr.net/npm/heic-to@1.6.6/dist/iife/heic-to.js',
+        'https://unpkg.com/heic-to@1.6.6/dist/iife/heic-to.js'
+      ]
+    },
+    // 備援 HEIC 解碼器（較舊的 libheif）
     heic2any: {
       global: 'heic2any',
-      label: 'HEIC 解碼元件',
+      label: 'HEIC 備援解碼元件',
       urls: [
         'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
         'https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js'
@@ -436,8 +446,9 @@
     } catch (e) { return false; }
   }
 
-  function readHead(file, n) {
-    var blob = file.slice(0, n);
+  function readHead(file, n) { return readRange(file, 0, n); }
+  function readRange(file, start, end) {
+    var blob = file.slice(start, end);
     if (blob.arrayBuffer) return blob.arrayBuffer();
     return new Promise(function (resolve, reject) {
       var fr = new FileReader();
@@ -509,7 +520,9 @@
         } catch (e) { /* 換下一個 CDN */ }
       }
       delete libPromises[key];
-      throw AppError('無法載入' + lib.label + '，請確認網路連線（首次使用需從 CDN 下載）後再按「重試」。');
+      var err = AppError('無法載入' + lib.label + '，請確認網路連線（首次使用需從 CDN 下載）後再按「重試」。');
+      err.loadError = true;
+      throw err;
     })();
     return libPromises[key];
   }
@@ -540,6 +553,13 @@
       if (brands.indexOf('mif1') >= 0 || brands.indexOf('msf1') >= 0) return { label: 'HEIF', heic: true };
     }
     if (str(0, 3) === 'GIF') return { label: 'GIF', heic: false };
+    // TIFF 結構：DNG（iPhone ProRAW）以及 CR2 / NEF / ARW 等 TIFF 型 RAW
+    if ((str(0, 2) === 'II' && b[2] === 0x2A && b[3] === 0) || (str(0, 2) === 'MM' && b[2] === 0 && b[3] === 0x2A)) {
+      var rl = ['dng', 'cr2', 'nef', 'arw', 'pef', 'srw', 'tif', 'tiff'].indexOf(ext) >= 0 ? ext.toUpperCase() : 'TIFF';
+      if (rl === 'TIF') rl = 'TIFF';
+      return { label: rl, heic: false, raw: true };
+    }
+    if (ext === 'dng') return { label: 'DNG', heic: false, raw: true };
     // 檔頭無法辨識：依副檔名 / MIME 嘗試（若實際損壞會在解碼時提示）
     var t = (file.type || '').toLowerCase();
     if (/heic|heif/.test(t) || ext === 'heic' || ext === 'heif') return { label: (ext || 'heic').toUpperCase(), heic: true };
@@ -581,7 +601,317 @@
     });
   }
 
+  function errText(e) {
+    if (!e) return '未知錯誤';
+    if (e.message) return e.message;
+    if (e.code != null) return 'code ' + e.code;
+    return String(e);
+  }
+
+  // HEIC 解碼鏈：heic-to（新版 libheif）→ heic2any（備援）
+  async function decodeHeic(item) {
+    var details = [], loadFails = 0;
+    var decoders = [
+      {
+        key: 'heicTo',
+        run: function (g) {
+          var fn = typeof g === 'function' ? g : (g && (g.heicTo || g.default));
+          if (typeof fn !== 'function') throw new Error('heic-to 介面異常');
+          return fn({ blob: item.file, type: 'image/png' });
+        }
+      },
+      {
+        key: 'heic2any',
+        run: function (g) {
+          var fn = typeof g === 'function' ? g : (g && g.default);
+          if (typeof fn !== 'function') throw new Error('heic2any 介面異常');
+          return fn({ blob: item.file, toType: 'image/png' });
+        }
+      }
+    ];
+    for (var i = 0; i < decoders.length; i++) {
+      var lib;
+      try { lib = await loadLib(decoders[i].key); }
+      catch (e) { loadFails++; continue; }
+      try {
+        var out = await decoders[i].run(lib);
+        var blob = Array.isArray(out) ? out[0] : out;
+        if (blob && blob.size) return blob;
+        details.push(decoders[i].key + ': 未取得影像資料');
+      } catch (e) {
+        if (isMemoryError(e)) throw AppError('解碼 HEIC 時記憶體不足', { memory: true });
+        details.push(decoders[i].key + ': ' + errText(e));
+      }
+    }
+    if (loadFails === decoders.length) {
+      var le = AppError('無法載入 HEIC 解碼元件，請確認網路連線（首次使用需從 CDN 下載數 MB）後再按「重試」。');
+      le.loadError = true;
+      throw le;
+    }
+    if (window.console) console.warn('[HEIC 解碼失敗]', details);
+    throw AppError('HEIC 解碼失敗：檔案可能已損壞，或使用了解碼元件尚未支援的格式。可在 iPhone「照片」App 分享／匯出為 JPEG 後再試。（' + details.join('；') + '）', { fatal: true });
+  }
+
+  /* ------------------------------------------------------------------
+   * RAW（DNG / iPhone ProRAW）內嵌預覽擷取
+   * DNG 為 TIFF 結構：在各 IFD 中找出瀏覽器可解碼的預覽影像，
+   * 略過原始感光資料（CFA / LinearRaw）與語意遮罩等非預覽圖層。
+   * ------------------------------------------------------------------ */
+  var TIFF_TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4 };
+  var TIFF_WANT = { 254: 1, 256: 1, 257: 1, 258: 1, 259: 1, 262: 1, 273: 1, 274: 1, 277: 1, 279: 1, 284: 1, 322: 1, 323: 1, 324: 1, 325: 1, 330: 1, 513: 1, 514: 1, 50706: 1 };
+  var NO_PREVIEW_MSG = '這個 RAW 檔沒有瀏覽器可解碼的內嵌預覽圖。請先在 iPhone「照片」App 匯出為 JPEG / HEIC 後再轉檔。';
+
+  // 讀取 JPEG 標頭：編碼類型（SOF）、尺寸與 EXIF 方向
+  function inspectJpeg(b) {
+    if (b.length < 4 || b[0] !== 0xFF || b[1] !== 0xD8) return null;
+    var res = { sof: null, w: 0, h: 0, exifOrient: 0 };
+    var i = 2;
+    while (i + 4 <= b.length) {
+      if (b[i] !== 0xFF) break;
+      var m = b[i + 1];
+      if (m === 0xFF) { i++; continue; }
+      if (m === 0x01 || (m >= 0xD0 && m <= 0xD8)) { i += 2; continue; }
+      if (m === 0xD9 || m === 0xDA) break;
+      var L = (b[i + 2] << 8) | b[i + 3];
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
+        res.sof = m;
+        if (i + 9 <= b.length) { res.h = (b[i + 5] << 8) | b[i + 6]; res.w = (b[i + 7] << 8) | b[i + 8]; }
+        break;
+      }
+      if (m === 0xE1 && L > 14 && i + 2 + L <= b.length &&
+          b[i + 4] === 0x45 && b[i + 5] === 0x78 && b[i + 6] === 0x69 && b[i + 7] === 0x66) {
+        res.exifOrient = exifOrientation(b, i + 10, i + 2 + L) || res.exifOrient;
+      }
+      i += 2 + L;
+    }
+    return res;
+  }
+
+  function exifOrientation(b, start, end) {
+    try {
+      var le = b[start] === 0x49;
+      var u16 = function (o) { return le ? (b[o] | (b[o + 1] << 8)) : ((b[o] << 8) | b[o + 1]); };
+      var u32 = function (o) { return (le ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) : ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3])) >>> 0; };
+      var ifd = start + u32(start + 4);
+      if (ifd + 2 > end) return 0;
+      var n = u16(ifd);
+      for (var k = 0; k < n; k++) {
+        var p = ifd + 2 + k * 12;
+        if (p + 12 > end) break;
+        if (u16(p) === 274) { var v = u16(p + 8); return v >= 1 && v <= 8 ? v : 0; }
+      }
+    } catch (e) {}
+    return 0;
+  }
+
+  async function extractTiffPreview(file) {
+    var size = file.size;
+    async function read(off, len) {
+      if (!(off >= 0) || off >= size) throw new Error('offset out of range');
+      return new Uint8Array(await readRange(file, off, Math.min(size, off + len)));
+    }
+    var head = await read(0, 8);
+    var le = head[0] === 0x49;
+    function u16(b, o) { return le ? (b[o] | (b[o + 1] << 8)) : ((b[o] << 8) | b[o + 1]); }
+    function u32(b, o) { return (le ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) : ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3])) >>> 0; }
+
+    async function readIFD(off) {
+      var nb = await read(off, 2);
+      var n = u16(nb, 0);
+      if (!n || n > 1000) throw new Error('bad IFD');
+      var eb = await read(off + 2, n * 12 + 4);
+      if (eb.length < n * 12) throw new Error('truncated IFD');
+      var tags = {};
+      for (var i = 0; i < n; i++) {
+        var p = i * 12, tag = u16(eb, p);
+        if (!TIFF_WANT[tag]) continue;
+        var type = u16(eb, p + 2), count = u32(eb, p + 4), sz = TIFF_TYPE_SIZE[type];
+        if (!sz || !count || sz > 4) continue;
+        count = Math.min(count, 65536);
+        var total = sz * count, vb, vo = 0;
+        if (total <= 4) { vb = eb; vo = p + 8; }
+        else {
+          try { vb = await read(u32(eb, p + 8), total); } catch (e) { continue; }
+          count = Math.min(count, Math.floor(vb.length / sz));
+        }
+        var vals = [];
+        for (var j = 0; j < count; j++) {
+          var q = vo + j * sz;
+          vals.push(sz === 1 ? vb[q] : sz === 2 ? u16(vb, q) : u32(vb, q));
+        }
+        tags[tag] = vals;
+      }
+      return { tags: tags, next: eb.length >= n * 12 + 4 ? u32(eb, n * 12) : 0 };
+    }
+
+    // 走訪 IFD 鏈與 SubIFD
+    var ifds = [], visited = {}, queue = [{ off: u32(head, 4), depth: 0 }];
+    while (queue.length && ifds.length < 64) {
+      var cur = queue.shift();
+      if (!cur.off || visited[cur.off] || cur.off >= size) continue;
+      visited[cur.off] = true;
+      var r;
+      try { r = await readIFD(cur.off); } catch (e) { continue; }
+      ifds.push(r.tags);
+      if (r.tags[330] && cur.depth < 3) {
+        for (var s = 0; s < r.tags[330].length; s++) queue.push({ off: r.tags[330][s], depth: cur.depth + 1 });
+      }
+      if (r.next) queue.push({ off: r.next, depth: cur.depth });
+    }
+    if (!ifds.length) throw AppError('無法解析這個 RAW / TIFF 檔案的結構，檔案可能已損壞。', { fatal: true });
+
+    function first(t, k, dflt) { return t[k] && t[k].length ? t[k][0] : dflt; }
+    var dngOrient = first(ifds[0], 274, 1);
+    var rawW = 0, rawH = 0, cands = [], seen = {};
+
+    ifds.forEach(function (t) {
+      var comp = first(t, 259, 1), photo = first(t, 262, -1);
+      var w = first(t, 256, 0), h = first(t, 257, 0);
+      // 原始感光資料：只記錄尺寸
+      if (photo === 32803 || photo === 34892) {
+        if (w * h > rawW * rawH) { rawW = w; rawH = h; }
+        return;
+      }
+      // 只接受一般影像（RGB / YCbCr），略過深度圖、語意遮罩等
+      if (photo !== -1 && photo !== 2 && photo !== 6) return;
+      function add(c) { var key = c.kind + ':' + (c.off != null ? c.off : c.offs[0]); if (!seen[key]) { seen[key] = 1; cands.push(c); } }
+
+      if (t[513] && t[514] && first(t, 514, 0) > 0) add({ kind: 'jpeg', off: t[513][0], len: t[514][0], w: w, h: h });
+      if (comp === 6 || comp === 7 || comp === 52546) {
+        var k = comp === 52546 ? 'jxl' : 'jpeg';
+        if (t[273] && t[279] && t[273].length === 1) add({ kind: k, off: t[273][0], len: t[279][0], w: w, h: h });
+        else if (k === 'jpeg' && t[324] && t[325] && t[322] && t[323] && w && h) {
+          add({ kind: 'tiles', offs: t[324], lens: t[325], tw: t[322][0], th: t[323][0], w: w, h: h });
+        }
+      } else if (comp === 1 && photo !== 6 && first(t, 277, 1) === 3 && first(t, 284, 1) === 1 &&
+                 (!t[258] || t[258].every(function (v) { return v === 8; })) && t[273] && t[279] && w && h) {
+        add({ kind: 'rgb', offs: t[273], lens: t[279], w: w, h: h });
+      }
+    });
+
+    // 驗證候選預覽：JPEG 必須是 baseline / progressive（略過無損 JPEG 等瀏覽器無法解碼的格式）
+    var good = [];
+    for (var ci = 0; ci < cands.length; ci++) {
+      var c = cands[ci];
+      try {
+        if (c.kind === 'jpeg' || c.kind === 'tiles') {
+          var off0 = c.kind === 'tiles' ? c.offs[0] : c.off;
+          var len0 = c.kind === 'tiles' ? c.lens[0] : c.len;
+          var info = inspectJpeg(await read(off0, Math.min(len0, 262144)));
+          if (!info || (info.sof !== null && [0xC0, 0xC1, 0xC2].indexOf(info.sof) < 0)) continue;
+          if (c.kind === 'jpeg') {
+            if (info.w && info.h) { c.w = info.w; c.h = info.h; }
+            c.exifOrient = info.exifOrient;
+          }
+        } else if (c.kind === 'jxl') {
+          var jb = await read(c.off, 12);
+          var bare = jb[0] === 0xFF && jb[1] === 0x0A;
+          var boxed = jb[4] === 0x4A && jb[5] === 0x58 && jb[6] === 0x4C && jb[7] === 0x20;
+          if (!bare && !boxed) continue;
+        } else if (c.kind === 'rgb') {
+          var tot = c.lens.reduce(function (a, v) { return a + v; }, 0);
+          if (tot < c.w * c.h * 3) continue;
+        }
+        if (c.off != null && c.off + c.len > size) continue;
+        good.push(c);
+      } catch (e) { /* 略過此候選 */ }
+    }
+    // 解析度最高的優先；同尺寸時 JPEG 優先（JPEG XL 僅部分瀏覽器支援）
+    good.sort(function (a, b) {
+      var d = (b.w * b.h || b.len || 0) - (a.w * a.h || a.len || 0);
+      if (d) return d;
+      return (a.kind === 'jxl') - (b.kind === 'jxl');
+    });
+
+    for (var gi = 0; gi < good.length; gi++) {
+      var g = good[gi];
+      try {
+        var built = await buildTiffPreview(file, g, read);
+        // 內嵌 JPEG 自帶 EXIF 方向時，瀏覽器已自動套用；否則套用 DNG 的方向標籤
+        var orient = (g.kind === 'jpeg' && g.exifOrient) ? 1 : dngOrient;
+        return { blob: built.blob, drawable: built.d, orient: orient, rawW: rawW, rawH: rawH };
+      } catch (e) {
+        if (isMemoryError(e)) throw e;
+      }
+    }
+    throw AppError(NO_PREVIEW_MSG, { fatal: true });
+  }
+
+  async function buildTiffPreview(file, c, read) {
+    if (c.kind === 'jpeg' || c.kind === 'jxl') {
+      var blob = file.slice(c.off, c.off + c.len, c.kind === 'jpeg' ? 'image/jpeg' : 'image/jxl');
+      return { blob: blob, d: await loadDrawable(blob) };
+    }
+    var canvas = makeCanvas(c.w, c.h);
+    try {
+      var ctx = get2d(canvas);
+      if (c.kind === 'tiles') {
+        var across = Math.ceil(c.w / c.tw);
+        for (var i = 0; i < c.offs.length; i++) {
+          var tb = file.slice(c.offs[i], c.offs[i] + c.lens[i], 'image/jpeg');
+          var td = await loadDrawable(tb);
+          try { ctx.drawImage(td.src, (i % across) * c.tw, Math.floor(i / across) * c.th); }
+          finally { td.close(); }
+        }
+      } else { // 未壓縮 8-bit RGB
+        var img = ctx.createImageData(c.w, c.h), data = img.data, pix = 0, total = c.w * c.h;
+        for (var s = 0; s < c.offs.length && pix < total; s++) {
+          var bytes = await read(c.offs[s], c.lens[s]);
+          for (var j = 0; j + 2 < bytes.length && pix < total; j += 3, pix++) {
+            var o = pix * 4;
+            data[o] = bytes[j]; data[o + 1] = bytes[j + 1]; data[o + 2] = bytes[j + 2]; data[o + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+      var out = await encode(canvas, 'image/png');
+      return { blob: out, d: await loadDrawable(out) };
+    } finally { freeCanvas(canvas); }
+  }
+
+  // 依 EXIF / TIFF 方向值（1–8）轉正影像
+  function applyOrientation(d, o) {
+    if (!o || o === 1 || o > 8) return d;
+    var w = d.w, h = d.h, swap = o >= 5;
+    var cw = swap ? h : w, ch = swap ? w : h;
+    var c;
+    try {
+      c = makeCanvas(cw, ch);
+      var ctx = get2d(c);
+      var m = {
+        2: [-1, 0, 0, 1, w, 0], 3: [-1, 0, 0, -1, w, h], 4: [1, 0, 0, -1, 0, h],
+        5: [0, 1, 1, 0, 0, 0], 6: [0, 1, -1, 0, h, 0], 7: [0, -1, -1, 0, h, w], 8: [0, -1, 1, 0, 0, w]
+      }[o];
+      ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      ctx.drawImage(d.src, 0, 0, w, h);
+    } catch (e) {
+      freeCanvas(c);
+      d.close();
+      throw e;
+    }
+    d.close();
+    return { src: c, w: cw, h: ch, close: function () { freeCanvas(c); } };
+  }
+
+  async function getRawDrawable(item, check) {
+    if (item.rawPreview) return applyOrientation(await loadDrawable(item.rawPreview.blob), item.rawPreview.orient);
+    if (item.nativeOk) return loadDrawable(item.file);
+    // 一般 TIFF：先試瀏覽器原生解碼（Safari 支援）
+    if (item.label === 'TIFF' && item.nativeOk !== false) {
+      try { var nd = await loadDrawable(item.file); item.nativeOk = true; return nd; }
+      catch (e) { item.nativeOk = false; }
+    }
+    check();
+    item.state = 'decoding';
+    updateCard(item);
+    var res = await extractTiffPreview(item.file);
+    item.rawPreview = { blob: res.blob, orient: res.orient, rawW: res.rawW, rawH: res.rawH };
+    try { check(); } catch (e) { res.drawable.close(); throw e; }
+    return applyOrientation(res.drawable, res.orient);
+  }
+
   async function getDrawable(item, check) {
+    if (item.raw) return getRawDrawable(item, check);
     if (item.decodedBlob) return loadDrawable(item.decodedBlob);
 
     if (!item.heic) {
@@ -605,20 +935,7 @@
     item.state = 'decoding';
     updateCard(item);
 
-    var lib = await loadLib('heic2any');
-    var fn = typeof lib === 'function' ? lib : (lib && lib.default);
-    if (typeof fn !== 'function') throw AppError('HEIC 解碼元件載入異常，請重新整理頁面後再試。');
-
-    var out;
-    try {
-      out = await fn({ blob: item.file, toType: 'image/png' });
-    } catch (e) {
-      if (isMemoryError(e)) throw AppError('解碼 HEIC 時記憶體不足', { memory: true });
-      var detail = e && (e.message || e.code) ? '（' + (e.message || ('code ' + e.code)) + '）' : '';
-      throw AppError('HEIC 解碼失敗，檔案可能已損壞或為不支援的 HEIC 變體' + detail + '。', { fatal: true });
-    }
-    var blob = Array.isArray(out) ? out[0] : out;
-    if (!blob || !blob.size) throw AppError('HEIC 解碼失敗：未取得任何影像資料。', { fatal: true });
+    var blob = await decodeHeic(item);
     item.decodedBlob = blob; // 快取解碼結果，之後調整設定不需重新解碼
     check();
     return loadDrawable(blob);
@@ -820,7 +1137,7 @@
     var d = null;
 
     try {
-      item.state = (item.heic && !item.decodedBlob && item.nativeOk === false) ? 'decoding' : 'processing';
+      item.state = ((item.heic && !item.decodedBlob && item.nativeOk === false) || (item.raw && !item.rawPreview && !item.nativeOk)) ? 'decoding' : 'processing';
       updateCard(item);
 
       d = await getDrawable(item, check);
@@ -891,7 +1208,7 @@
       var f = files[i];
       var item = {
         id: nextId++, file: f, name: f.name || ('image_' + stamp()), size: f.size || 0,
-        label: (getExt(f.name) || '?').toUpperCase(), heic: false,
+        label: (getExt(f.name) || '?').toUpperCase(), heic: false, raw: false, rawPreview: null,
         state: 'queued', fatal: false, error: '', result: null,
         decodedBlob: null, nativeOk: undefined, thumbUrl: null,
         srcW: 0, srcH: 0, outName: '', removed: false, el: null
@@ -906,10 +1223,11 @@
         var info = await sniff(f);
         if (!info) {
           item.state = 'error'; item.fatal = true;
-          item.error = '不支援的檔案格式。支援：HEIC、HEIF、JPG、JPEG、PNG、WebP、BMP。';
+          item.error = '不支援的檔案格式。支援：HEIC、HEIF、JPG、JPEG、PNG、WebP、BMP、DNG。';
         } else {
           item.label = info.label;
           item.heic = !!info.heic;
+          item.raw = !!info.raw;
         }
       }
       state.items.push(item);
@@ -940,7 +1258,7 @@
     item.removed = true;
     if (item.result && item.result.url) URL.revokeObjectURL(item.result.url);
     if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
-    item.result = null; item.decodedBlob = null; item.file = null;
+    item.result = null; item.decodedBlob = null; item.rawPreview = null; item.file = null;
     if (item.el) item.el.remove();
     var idx = state.items.indexOf(item);
     if (idx >= 0) state.items.splice(idx, 1);
@@ -1003,12 +1321,15 @@
     nameEl.textContent = item.name;
     nameEl.title = item.name;
     q('.fmt').textContent = item.label;
-    q('.dims').textContent = item.srcW ? (item.srcW + ' × ' + item.srcH) : '';
+    var rp = item.rawPreview;
+    q('.dims').textContent = !item.srcW ? '' :
+      (rp && rp.rawW ? 'RAW ' + rp.rawW + ' × ' + rp.rawH + ' · 預覽 ' : (rp ? '預覽 ' : '')) + item.srcW + ' × ' + item.srcH;
 
     var st = STATUS[item.state] || STATUS.queued;
     var stEl = q('.status');
     stEl.className = 'status inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-medium ' + st[1];
-    stEl.innerHTML = (st[2] ? '<span class="inline-block w-3 h-3 border-2 border-current border-r-transparent rounded-full animate-spin"></span>' : '') + escapeHtml(st[0]);
+    var stLabel = item.state === 'decoding' ? (item.raw ? 'RAW 預覽擷取中…' : 'HEIC 解碼中…') : st[0];
+    stEl.innerHTML = (st[2] ? '<span class="inline-block w-3 h-3 border-2 border-current border-r-transparent rounded-full animate-spin"></span>' : '') + escapeHtml(stLabel);
 
     var img = q('.thumb img');
     if (item.thumbUrl && img.getAttribute('src') !== item.thumbUrl) {
@@ -1028,6 +1349,7 @@
       if (r.mode === 'target') parts.push('上限 ' + fmtBytes(r.target));
       if (r.shrunk) parts.push('已自動縮小解析度以符合大小上限');
       if (r.capped) parts.push('因瀏覽器畫布限制已縮小');
+      if (item.raw && item.rawPreview) parts.push('來源：RAW 內嵌預覽');
       detail.textContent = parts.join(' · ');
     } else if (item.state === 'error') {
       sizes.textContent = orig;
@@ -1388,6 +1710,7 @@
         item.error = '';
         item.state = 'queued';
         item.nativeOk = undefined;
+        item.rawPreview = null;
         updateCard(item);
         updateSummary();
         pump();
