@@ -128,6 +128,8 @@
   .drop:focus { outline: none; box-shadow: 0 0 0 2px #6366f1; }
   .drop-icon { width: 3.5rem; height: 3.5rem; margin: 0 auto; display: grid; place-items: center; border-radius: 1rem; background: #eef2ff; color: #4f46e5; }
   .drop-icon svg { width: 1.75rem; height: 1.75rem; }
+  .link-btn { color: #4f46e5; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+  .link-btn:hover { color: #4338ca; }
   .drop-title { margin-top: 1rem; font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: #1e293b; }
   kbd { padding: .125rem .375rem; border-radius: .375rem; border: 1px solid #e2e8f0; background: #f1f5f9; color: #334155; font-size: .75rem; line-height: 1rem; }
 
@@ -161,6 +163,7 @@
   .rm svg { width: 1rem; height: 1rem; }
   .meta { margin-top: .25rem; display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
   .fmt { padding: .125rem .375rem; border-radius: .375rem; background: #f1f5f9; color: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 600; }
+  .dir { max-width: 100%; }
   .status { display: inline-flex; align-items: center; gap: .25rem; padding: .125rem .375rem; border-radius: .375rem; font-weight: 500; }
   .st-queued { background: #f1f5f9; color: #475569; }
   .st-decoding { background: #fef3c7; color: #92400e; }
@@ -364,14 +367,16 @@
   </section>
 
   <!-- ============ Drop zone ============ -->
+  <input id="dirInput" type="file" webkitdirectory multiple hidden>
   <input id="fileInput" type="file" multiple hidden
          accept=".heic,.heif,.jpg,.jpeg,.png,.webp,.bmp,.dng,image/heic,image/heif,image/jpeg,image/png,image/webp,image/bmp,image/x-adobe-dng,image/dng">
   <section id="dropZone" class="drop" role="button" tabindex="0" aria-label="選擇或拖曳照片">
     <div class="drop-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
     </div>
-    <p class="drop-title">點擊選擇照片，或將照片拖曳到這裡</p>
+    <p class="drop-title">點擊選擇照片，或將照片／資料夾拖曳到這裡</p>
     <p class="mt1 sm c500">也可以直接按 <kbd id="pasteKey">Ctrl+V</kbd> 貼上剪貼簿中的圖片</p>
+    <p id="pickDirRow" class="mt1 sm c500" hidden>或 <button id="pickDirBtn" type="button" class="link-btn">選擇整個資料夾</button>（含子資料夾，只轉換其中的照片）</p>
     <p class="mt3 xs c400">支援 HEIC・HEIF・JPG・JPEG・PNG・WebP・BMP，以及 iPhone ProRAW（DNG），可一次多選</p>
   </section>
 
@@ -419,7 +424,7 @@
 
 <!-- ============ Drag overlay ============ -->
 <div id="dragOverlay" class="drag-overlay" hidden>
-  <div><p>放開以加入照片</p></div>
+  <div><p>放開以加入照片或資料夾</p></div>
 </div>
 
 <!-- ============ Preview modal ============ -->
@@ -654,7 +659,7 @@
     'targetPanel', 'targetValue', 'targetUnit', 'targetPresets', 'targetError', 'targetNote',
     'minQuality', 'minQOut',
     'resizeGroup', 'customWrap', 'customWidth', 'customError',
-    'fileInput', 'dropZone', 'pasteKey',
+    'fileInput', 'dirInput', 'pickDirRow', 'pickDirBtn', 'dropZone', 'pasteKey',
     'toolbar', 'sumCount', 'sumSize', 'progressBar', 'zipBtn', 'clearBtn', 'addMoreBtn',
     'list', 'dragOverlay',
     'modal', 'modalTitle', 'modalImg', 'modalInfo', 'modalDownload', 'modalClose',
@@ -1418,13 +1423,17 @@
   /* ------------------------------------------------------------------
    * 檔案加入
    * ------------------------------------------------------------------ */
+  // 接受 File 或 { file, dir }；dir 為資料夾內的相對路徑（用於 ZIP 保留結構）
   const addFiles = async (fileList) => {
-    const files = [...(fileList || [])].filter(Boolean);
+    const files = [...(fileList || [])].filter(Boolean)
+      .map((x) => (x instanceof Blob ? { file: x, dir: dirOfPath(x.webkitRelativePath) } : x));
     if (!files.length) return 0;
 
-    for (const f of files) {
+    // 以 DocumentFragment 分批掛載卡片，每 50 張讓出主執行緒一次，避免大量匯入時畫面凍結
+    let frag = document.createDocumentFragment();
+    for (const [i, { file: f, dir = '' }] of files.entries()) {
       const item = {
-        id: nextId++, file: f, name: f.name || `image_${stamp()}`, size: f.size || 0,
+        id: nextId++, file: f, dir, name: f.name || `image_${stamp()}`, size: f.size || 0,
         label: (getExt(f.name) || '?').toUpperCase(), heic: false, raw: false, rawPreview: null,
         state: 'queued', fatal: false, error: '', result: null,
         decodedBlob: null, nativeOk: undefined, thumbUrl: null,
@@ -1445,8 +1454,14 @@
         }
       }
       state.items.push(item);
-      createCard(item);
+      createCard(item, frag);
+      if ((i + 1) % 50 === 0) {
+        el.list.appendChild(frag);
+        frag = document.createDocumentFragment();
+        await tick();
+      }
     }
+    el.list.appendChild(frag);
     assignOutputNames();
     updateSummary();
     if (state.items.length > 60) toast('照片數量較多，處理時間與記憶體用量會增加，請耐心等候。', 'warn');
@@ -1454,15 +1469,74 @@
     return files.length;
   };
 
-  // 產生輸出檔名（JPG 一律大寫 .JPG）並處理同名衝突；只重繪檔名有變的卡片
+  /* ------------------------------------------------------------------
+   * 資料夾匯入：遞迴走訪，只挑出支援的照片
+   * ------------------------------------------------------------------ */
+  const PHOTO_EXTS = ['heic', 'heif', 'jpg', 'jpeg', 'png', 'webp', 'bmp', 'dng'];
+  const MAX_FOLDER_FILES = 2000;   // 單次資料夾匯入上限，避免誤拖整個磁碟
+  const MAX_FOLDER_DEPTH = 32;
+
+  // 隱藏檔（含 macOS 的 ._xxx.HEIC 中繼資料檔、.DS_Store）一律略過
+  const isPhotoFile = (f) => !!f?.name && !f.name.startsWith('.') && PHOTO_EXTS.includes(getExt(f.name));
+
+  // "Trip/Day 1/IMG.HEIC" → "Trip/Day 1"（每一層都清理非法字元）
+  const dirOfPath = (path) => String(path || '').split('/').filter(Boolean).slice(0, -1).map(sanitizeName).join('/');
+
+  const readEntryBatch = (reader) => new Promise((res, rej) => reader.readEntries(res, rej));
+  const entryToFile = (entry) => new Promise((res, rej) => entry.file(res, rej));
+
+  // 從拖放項目（可同時包含檔案與資料夾）收集照片
+  const collectFromEntries = async (entries) => {
+    const out = [];
+    let skipped = 0, truncated = false;
+
+    const walk = async (entry, depth, inFolder) => {
+      if (truncated) return;
+      if (entry.isFile) {
+        let f;
+        try { f = await entryToFile(entry); } catch { skipped++; return; }
+        // 直接拖入的單一檔案照舊交給 addFiles（不支援的格式會顯示錯誤卡片）；資料夾內只收照片
+        if (inFolder && !isPhotoFile(f)) { skipped++; return; }
+        if (out.length >= MAX_FOLDER_FILES) { truncated = true; return; }
+        out.push({ file: f, dir: dirOfPath(entry.fullPath) });
+      } else if (entry.isDirectory && depth < MAX_FOLDER_DEPTH) {
+        const reader = entry.createReader();
+        // readEntries 每次最多回傳約 100 筆，必須重複呼叫直到回傳空陣列
+        for (;;) {
+          let batch;
+          try { batch = await readEntryBatch(reader); } catch { skipped++; break; }
+          if (!batch.length) break;
+          for (const child of batch) await walk(child, depth + 1, true);
+          if (truncated) break;
+        }
+      }
+    };
+
+    for (const entry of entries) await walk(entry, 0, false);
+    // 依完整路徑自然排序（IMG_2 排在 IMG_10 之前）
+    out.sort((a, b) => `${a.dir}/${a.file.name}`.localeCompare(`${b.dir}/${b.file.name}`, undefined, { numeric: true }));
+    return { files: out, skipped, truncated };
+  };
+
+  const reportFolderImport = ({ files, skipped, truncated }) => {
+    if (!files.length) {
+      toast(`資料夾中沒有找到支援的照片${skipped ? `（已略過 ${skipped} 個其他檔案）` : ''}。`, 'warn');
+      return;
+    }
+    toast(`已從資料夾加入 ${files.length} 張照片${skipped ? `，略過 ${skipped} 個非照片檔案` : ''}`, 'success');
+    if (truncated) toast(`單次最多匯入 ${MAX_FOLDER_FILES} 張，其餘照片請分批加入。`, 'warn');
+  };
+
+  // 產生輸出檔名（JPG 一律大寫 .JPG）並處理同名衝突（同一資料夾內才算衝突）；只重繪檔名有變的卡片
   const assignOutputNames = () => {
     const used = new Set();
     const ext = EXT[state.settings.format];
     for (const it of state.items) {
       const base = sanitizeName(stripExt(it.name));
+      const key = (n) => `${it.dir}/${n}`.toLowerCase();
       let name = base + ext, k = 2;
-      while (used.has(name.toLowerCase())) name = `${base}_${k++}${ext}`;
-      used.add(name.toLowerCase());
+      while (used.has(key(name))) name = `${base}_${k++}${ext}`;
+      used.add(key(name));
       if (it.outName !== name) {
         it.outName = name;
         updateCard(it);
@@ -1508,6 +1582,7 @@
       <div class="meta xs">
         <span class="fmt"></span>
         <span class="dims c500 tnum"></span>
+        <span class="dir truncate c500" hidden></span>
         <span class="status"></span>
       </div>
       <p class="sizes sm tnum"></p>
@@ -1522,7 +1597,7 @@
       </div>
     </div>`;
 
-  const createCard = (item) => {
+  const createCard = (item, parent = el.list) => {
     const c = document.createElement('article');
     c.className = 'card panel-card';
     c.dataset.id = item.id;
@@ -1530,12 +1605,12 @@
     const q = (s) => c.querySelector(s);
     // 快取所有動態子節點，updateCard 不再重複 querySelector
     item.refs = {
-      name: q('.name'), fmt: q('.fmt'), dims: q('.dims'), status: q('.status'),
+      name: q('.name'), fmt: q('.fmt'), dims: q('.dims'), dir: q('.dir'), status: q('.status'),
       img: q('.thumb img'), ph: q('.ph'), sizes: q('.sizes'), detail: q('.detail'),
       err: q('.err'), dl: q('.dl'), dlname: q('.dlname'), retry: q('.retry')
     };
     item.el = c;
-    el.list.appendChild(c);
+    parent.appendChild(c);
     updateCard(item);
   };
 
@@ -1544,7 +1619,12 @@
     if (!r || item.removed) return;
 
     r.name.textContent = item.name;
-    r.name.title = item.name;
+    r.name.title = item.dir ? `${item.dir}/${item.name}` : item.name;
+    if (item.dir && r.dir.hidden) {
+      r.dir.hidden = false;
+      r.dir.textContent = `📁 ${item.dir}`;
+      r.dir.title = item.dir;
+    }
     r.fmt.textContent = item.label;
     const rp = item.rawPreview;
     r.dims.textContent = !item.srcW ? '' :
@@ -1637,7 +1717,8 @@
     try {
       const JSZipLib = await loadLib('jszip');
       const zip = new JSZipLib();
-      for (const it of done) zip.file(it.outName, it.result.blob, { binary: true });
+      // 從資料夾匯入的照片保留原本的子資料夾結構
+      for (const it of done) zip.file(it.dir ? `${it.dir}/${it.outName}` : it.outName, it.result.blob, { binary: true });
       el.zipBtn.textContent = '打包中 0%';
       // 圖片本身已壓縮，使用 STORE 不再二次壓縮以加快速度
       const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true }, (meta) => {
@@ -1816,6 +1897,24 @@
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); }
     });
     el.addMoreBtn.addEventListener('click', openPicker);
+    // 選擇整個資料夾（桌面瀏覽器；行動裝置不支援 webkitdirectory）
+    if ('webkitdirectory' in el.dirInput && !isMobile) {
+      el.pickDirRow.hidden = false;
+      el.pickDirBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // 避免觸發拖放區的「選擇檔案」
+        el.dirInput.click();
+      });
+      el.dirInput.addEventListener('change', () => {
+        const all = [...(el.dirInput.files || [])];
+        el.dirInput.value = '';
+        if (!all.length) return;
+        const photos = all.filter(isPhotoFile)
+          .sort((a, b) => a.webkitRelativePath.localeCompare(b.webkitRelativePath, undefined, { numeric: true }));
+        const kept = photos.slice(0, MAX_FOLDER_FILES);
+        reportFolderImport({ files: kept, skipped: all.length - photos.length, truncated: photos.length > kept.length });
+        addFiles(kept);
+      });
+    }
     el.fileInput.addEventListener('change', () => {
       const files = [...(el.fileInput.files || [])];
       el.fileInput.value = '';
@@ -1846,7 +1945,20 @@
       e.preventDefault();
       dragDepth = 0;
       el.dragOverlay.hidden = true;
-      addFiles(e.dataTransfer.files);
+      const dt = e.dataTransfer;
+      // 必須在事件當下同步取得 entry，await 之後 DataTransfer 就會失效
+      const entries = [...(dt.items || [])]
+        .filter((it) => it.kind === 'file')
+        .map((it) => it.webkitGetAsEntry?.())
+        .filter(Boolean);
+      if (!entries.some((en) => en.isDirectory)) {
+        addFiles(dt.files); // 只有一般檔案：維持原本行為
+        return;
+      }
+      toast('正在讀取資料夾…');
+      collectFromEntries(entries)
+        .then((res) => { reportFolderImport(res); return addFiles(res.files); })
+        .catch((err) => { console.error(err); toast('讀取資料夾時發生錯誤，請改用「選擇整個資料夾」或分批加入。', 'error'); });
     });
 
     // 剪貼簿貼上
