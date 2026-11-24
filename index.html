@@ -22,23 +22,28 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M14 46l11-14 8 10 6-7 11 11z' fill='%23fff'/%3E%3Ccircle cx='44' cy='22' r='5' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  if (window.tailwind) {
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', '"PingFang TC"', '"Microsoft JhengHei"', '"Noto Sans TC"', 'sans-serif']
-          }
-        }
-      }
-    };
-  }
-</script>
 <style>
-  html { -webkit-text-size-adjust: 100%; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+  /* ================= 基礎重設 ================= */
+  *, ::before, ::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; line-height: 1.5; }
+  body {
+    margin: 0; min-height: 100vh; background: #f8fafc; color: #1e293b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, p { margin: 0; font-size: inherit; font-weight: inherit; }
+  button, input, select { font: inherit; color: inherit; margin: 0; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; text-align: center; }
+  button:disabled { cursor: default; }
+  img, svg { display: block; }
+  img { max-width: 100%; }
+  code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  [hidden] { display: none !important; }
+
+  /* ================= 共用 ================= */
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tnum { font-variant-numeric: tabular-nums; }
   .checker {
     background-color: #fff;
     background-image:
@@ -49,36 +54,221 @@
     background-size: 16px 16px;
     background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   }
+  .panel-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .xs { font-size: .75rem; line-height: 1rem; }
+  .sm { font-size: .875rem; line-height: 1.25rem; }
+  .c400 { color: #94a3b8; } .c500 { color: #64748b; } .c600 { color: #475569; } .c900 { color: #0f172a; }
+  .relaxed { line-height: 1.625; }
+  .ring-focus:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 2px #6366f1; }
+
   @keyframes cardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .card-in { animation: cardIn .25s ease-out; }
   @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .toast-in { animation: toastIn .2s ease-out; }
-  input[type="number"]::-webkit-inner-spin-button { opacity: .6; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ================= 頁首 ================= */
+  .hdr { background: #fff; border-bottom: 1px solid #e2e8f0; }
+  .hdr .wrap { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .hdr-row { display: flex; flex-direction: column; gap: 1rem; }
+  .brand { display: flex; align-items: center; gap: .75rem; }
+  .logo { width: 2.75rem; height: 2.75rem; flex-shrink: 0; display: grid; place-items: center; border-radius: 1rem; background: #4f46e5; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .logo svg { width: 1.5rem; height: 1.5rem; }
+  .title { font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -.025em; color: #0f172a; }
+  .subtitle { margin-top: .125rem; }
+  .privacy { align-self: flex-start; display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .875rem; border-radius: 9999px; background: #ecfdf5; color: #065f46; box-shadow: 0 0 0 1px #a7f3d0; font-weight: 500; }
+
+  /* ================= 主內容 ================= */
+  .main { padding-top: 1.25rem; padding-bottom: 6rem; }
+  .banner { margin-bottom: 1rem; padding: .75rem 1rem; border-radius: .75rem; background: #fff1f2; color: #9f1239; box-shadow: 0 0 0 1px #fecdd3; }
+
+  /* 設定面板 */
+  .settings { padding: 1rem; }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
+  .panel-head h2 { font-weight: 600; color: #0f172a; }
+  .settings-grid { display: grid; gap: 1.5rem; }
+  .label { font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: #334155; }
+  .hint { margin-top: .5rem; }
+  .mt1 { margin-top: .25rem; } .mt2 { margin-top: .5rem; } .mt3 { margin-top: .75rem; }
+
+  .seg { margin-top: .5rem; display: grid; gap: .25rem; padding: .25rem; border-radius: .75rem; background: #f1f5f9; }
+  .seg.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg-btn { padding: .5rem .75rem; border-radius: .5rem; font-size: .875rem; line-height: 1.25rem; font-weight: 600; color: #475569; transition: color .15s, background-color .15s, box-shadow .15s; }
+  .seg-btn:hover { color: #0f172a; }
+  .seg-btn:disabled { opacity: .4; cursor: not-allowed; }
   .seg-btn[aria-checked="true"] { background: #fff; color: #4338ca; box-shadow: 0 1px 2px rgba(15,23,42,.08), 0 0 0 1px #e2e8f0; }
+
+  .chips { margin-top: .5rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .chip-btn { padding: .5rem .75rem; border-radius: .75rem; border: 1px solid #e2e8f0; background: #fff; font-size: .875rem; line-height: 1.25rem; color: #334155; transition: border-color .15s, background-color .15s, color .15s; }
+  .chip-btn:hover { border-color: #cbd5e1; }
   .chip-btn[aria-checked="true"] { border-color: #6366f1; background: #eef2ff; color: #4338ca; }
-  [hidden] { display: none !important; }
+
+  .row-between { display: flex; align-items: center; justify-content: space-between; }
+  .val { font-weight: 600; color: #0f172a; }
+  .range { width: 100%; margin-top: .25rem; accent-color: #4f46e5; cursor: pointer; }
+  .range:disabled { opacity: .4; cursor: not-allowed; }
+  .scale { display: flex; justify-content: space-between; margin-top: -.125rem; font-size: 11px; color: #94a3b8; }
+  .note-warn { margin-top: .5rem; padding: .375rem .625rem; border-radius: .5rem; background: #fffbeb; color: #b45309; }
+  .input-row { margin-top: .25rem; display: flex; gap: .5rem; }
+  .input { width: 100%; min-width: 0; padding: .5rem .75rem; border: 1px solid #cbd5e1; border-radius: .75rem; background: #fff; font-size: .875rem; line-height: 1.25rem; }
+  .input.w32 { width: 8rem; }
+  select.input { width: auto; flex-shrink: 0; }
+  .input.invalid { border-color: #fb7185; }
+  .presets { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .375rem; }
+  .preset { padding: .25rem .625rem; border-radius: .5rem; background: #f1f5f9; color: #334155; }
+  .preset:hover { background: #e2e8f0; }
+  .field-err { margin-top: .25rem; color: #e11d48; }
+  .adv { margin-top: .5rem; color: #64748b; }
+  .adv summary { cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .adv summary:hover { color: #334155; }
+  .inline-row { display: flex; align-items: center; gap: .5rem; }
+
+  /* 拖放區 */
+  .drop { margin-top: 1.25rem; padding: 2.25rem 1.25rem; border: 2px dashed #cbd5e1; border-radius: 1rem; background: #fff; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+  .drop:hover { border-color: #818cf8; background: rgba(238,242,255,.4); }
+  .drop:focus { outline: none; box-shadow: 0 0 0 2px #6366f1; }
+  .drop-icon { width: 3.5rem; height: 3.5rem; margin: 0 auto; display: grid; place-items: center; border-radius: 1rem; background: #eef2ff; color: #4f46e5; }
+  .drop-icon svg { width: 1.75rem; height: 1.75rem; }
+  .drop-title { margin-top: 1rem; font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: #1e293b; }
+  kbd { padding: .125rem .375rem; border-radius: .375rem; border: 1px solid #e2e8f0; background: #f1f5f9; color: #334155; font-size: .75rem; line-height: 1rem; }
+
+  /* 工具列 */
+  .toolbar { position: sticky; top: .5rem; z-index: 20; margin-top: 1.25rem; }
+  .tb { display: flex; flex-direction: column; gap: .75rem; padding: .75rem; background: rgba(255,255,255,.95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .tb-info { min-width: 0; flex: 1 1 0%; }
+  .tb-info #sumCount { font-weight: 600; color: #0f172a; }
+  .progress { margin-top: .5rem; height: .375rem; border-radius: 9999px; background: #f1f5f9; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; border-radius: 9999px; background: #6366f1; transition: width .3s cubic-bezier(.4,0,.2,1); }
+  .tb-actions { display: flex; gap: .5rem; flex-shrink: 0; }
+  .btn { padding: .625rem .75rem; border-radius: .75rem; font-size: .875rem; line-height: 1.25rem; font-weight: 500; transition: background-color .15s; }
+  .btn-ghost { flex: 1 1 0%; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+  .btn-ghost:hover { background: #f8fafc; }
+  .btn-primary { flex: 2 1 0%; padding-left: 1rem; padding-right: 1rem; background: #4f46e5; color: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .btn-primary:hover { background: #4338ca; }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+  /* 照片列表與卡片 */
+  .list { margin-top: 1rem; display: grid; gap: .75rem; }
+  .card { display: flex; gap: .75rem; padding: .75rem; animation: cardIn .25s ease-out; }
+  .thumb { position: relative; flex-shrink: 0; width: 5rem; height: 5rem; display: grid; place-items: center; overflow: hidden; border-radius: .75rem; box-shadow: 0 0 0 1px #e2e8f0; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb .ph { color: #cbd5e1; }
+  .thumb .ph svg { width: 2rem; height: 2rem; }
+  .card-body { min-width: 0; flex: 1 1 0%; display: flex; flex-direction: column; }
+  .card-top { display: flex; align-items: flex-start; gap: .5rem; }
+  .name { min-width: 0; flex: 1 1 0%; font-weight: 600; color: #0f172a; }
+  .rm { flex-shrink: 0; width: 1.75rem; height: 1.75rem; margin: -.25rem -.25rem 0 0; display: grid; place-items: center; border-radius: 9999px; color: #94a3b8; }
+  .rm:hover { color: #e11d48; background: #fff1f2; }
+  .rm svg { width: 1rem; height: 1rem; }
+  .meta { margin-top: .25rem; display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+  .fmt { padding: .125rem .375rem; border-radius: .375rem; background: #f1f5f9; color: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 600; }
+  .status { display: inline-flex; align-items: center; gap: .25rem; padding: .125rem .375rem; border-radius: .375rem; font-weight: 500; }
+  .st-queued { background: #f1f5f9; color: #475569; }
+  .st-decoding { background: #fef3c7; color: #92400e; }
+  .st-processing { background: #e0f2fe; color: #075985; }
+  .st-done { background: #d1fae5; color: #065f46; }
+  .st-error { background: #ffe4e6; color: #be123c; }
+  .spin { display: inline-block; width: .75rem; height: .75rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px; animation: spin 1s linear infinite; }
+  .sizes { margin-top: .375rem; color: #334155; }
+  .sizes b { color: #0f172a; }
+  .chg { font-weight: 500; }
+  .good { color: #047857; } .bad { color: #b45309; }
+  .detail { margin-top: .125rem; }
+  .err { margin-top: .25rem; color: #e11d48; }
+  .actions { margin-top: auto; padding-top: .5rem; display: flex; gap: .5rem; }
+  .dl { min-width: 0; flex: 1 1 0%; display: inline-flex; align-items: center; justify-content: center; gap: .375rem; padding: .375rem .75rem; border-radius: .5rem; background: #4f46e5; color: #fff; font-weight: 600; }
+  .dl:hover { background: #4338ca; }
+  .dl:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+  .dl svg { width: .875rem; height: .875rem; flex-shrink: 0; }
+  .retry { padding: .375rem .75rem; border-radius: .5rem; border: 1px solid #cbd5e1; color: #334155; font-weight: 500; }
+  .retry:hover { background: #f8fafc; }
+
+  /* 說明卡 */
+  .info { margin-top: 2rem; display: grid; gap: .75rem; }
+  .info-card { padding: 1rem; border-radius: 1rem; background: #fff; border: 1px solid #e2e8f0; }
+  .info-card .t { font-weight: 600; color: #0f172a; }
+  .info-card code { color: #334155; }
+
+  .footer { border-top: 1px solid #e2e8f0; background: #fff; }
+  .footer .wrap { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+
+  /* 拖曳遮罩 */
+  .drag-overlay { position: fixed; inset: 0; z-index: 40; padding: 1rem; background: rgba(79,70,229,.15); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); pointer-events: none; }
+  .drag-overlay > div { width: 100%; height: 100%; display: grid; place-items: center; border: 4px dashed #6366f1; border-radius: 1.5rem; background: rgba(255,255,255,.7); }
+  .drag-overlay p { font-size: 1.125rem; line-height: 1.75rem; font-weight: 700; color: #4338ca; }
+
+  /* 預覽燈箱 */
+  .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: .75rem; background: rgba(15,23,42,.7); }
+  .modal-box { width: 100%; max-width: 56rem; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 1rem; background: #fff; box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1); }
+  .modal-head, .modal-foot { display: flex; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; }
+  .modal-head { align-items: center; border-bottom: 1px solid #e2e8f0; }
+  .modal-head p { font-weight: 600; color: #0f172a; }
+  .icon-btn { flex-shrink: 0; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 9999px; color: #64748b; }
+  .icon-btn:hover { background: #f1f5f9; }
+  .icon-btn svg { width: 1.25rem; height: 1.25rem; }
+  .modal-body { flex: 1 1 0%; min-height: 0; display: grid; place-items: center; overflow: auto; }
+  .modal-body img { max-height: 70vh; object-fit: contain; }
+  .modal-foot { flex-direction: column; gap: .5rem; border-top: 1px solid #e2e8f0; }
+  .btn-sm { padding: .5rem 1rem; border-radius: .75rem; background: #4f46e5; color: #fff; font-size: .875rem; line-height: 1.25rem; font-weight: 600; }
+  .btn-sm:hover { background: #4338ca; }
+  .btn-sm:disabled { background: #cbd5e1; }
+
+  /* Toast */
+  .toasts { position: fixed; left: 0; right: 0; bottom: 1rem; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 0 1rem; pointer-events: none; }
+  .toast { width: 100%; max-width: 28rem; padding: .625rem 1rem; border-radius: .75rem; color: #fff; font-size: .875rem; line-height: 1.25rem; pointer-events: auto; box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1); animation: toastIn .2s ease-out; transition: opacity .3s; }
+  .toast-info { background: #0f172a; } .toast-success { background: #059669; }
+  .toast-error { background: #e11d48; } .toast-warn { background: #f59e0b; }
+
+  /* ================= 響應式斷點 ================= */
+  @media (min-width: 640px) {
+    .hdr .wrap { padding-top: 1.75rem; padding-bottom: 1.75rem; }
+    .title { font-size: 1.5rem; line-height: 2rem; }
+    .main { padding-top: 1.5rem; }
+    .settings { padding: 1.25rem; }
+    .drop { padding-top: 3rem; padding-bottom: 3rem; }
+    .drop-title { font-size: 1.125rem; line-height: 1.75rem; }
+    .tb { flex-direction: row; align-items: center; padding: 1rem; }
+    .btn-ghost, .btn-primary { flex: none; }
+    .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .thumb { width: 6rem; height: 6rem; }
+    .info { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .drag-overlay { padding: 2rem; }
+    .drag-overlay p { font-size: 1.5rem; line-height: 2rem; }
+    .modal { padding: 1.5rem; }
+    .modal-foot { flex-direction: row; align-items: center; }
+    .toast { width: auto; }
+  }
+  @media (min-width: 768px) {
+    .hdr-row { flex-direction: row; align-items: center; justify-content: space-between; }
+    .privacy { align-self: auto; }
+  }
+  @media (min-width: 1024px) {
+    .settings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1280px) {
+    .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+<body>
 
 <noscript>
   <div style="padding:16px;background:#fef2f2;color:#991b1b;text-align:center">此工具需要啟用 JavaScript 才能運作。</div>
 </noscript>
 
 <!-- ============ Header ============ -->
-<header class="bg-white border-b border-slate-200">
-  <div class="max-w-6xl mx-auto px-4 py-5 sm:py-7">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-indigo-600 grid place-items-center shrink-0 shadow-sm">
-          <svg viewBox="0 0 24 24" class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+<header class="hdr">
+  <div class="wrap">
+    <div class="hdr-row">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
         </div>
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">照片轉檔與壓縮工具</h1>
-          <p class="text-sm text-slate-500 mt-0.5">HEIC・HEIF・DNG・JPG・PNG・WebP・BMP → JPG／PNG／WebP，批次轉檔、指定大小、一鍵打包</p>
+          <h1 class="title">照片轉檔與壓縮工具</h1>
+          <p class="subtitle sm c500">HEIC・HEIF・DNG・JPG・PNG・WebP・BMP → JPG／PNG／WebP，批次轉檔、指定大小、一鍵打包</p>
         </div>
       </div>
-      <div class="inline-flex items-center gap-2 self-start md:self-auto rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 px-3.5 py-2 text-sm font-medium">
+      <div class="privacy sm">
         <span aria-hidden="true">🔒</span>
         <span>100% 本機瀏覽器運算，照片絕不上傳至任何伺服器</span>
       </div>
@@ -86,89 +276,89 @@
   </div>
 </header>
 
-<main class="max-w-6xl mx-auto px-4 py-5 sm:py-6 pb-24">
+<main class="wrap main">
 
-  <div id="compatBanner" class="mb-4 rounded-xl bg-rose-50 text-rose-800 ring-1 ring-rose-200 px-4 py-3 text-sm" hidden></div>
+  <div id="compatBanner" class="banner sm" hidden></div>
 
   <!-- ============ Settings ============ -->
-  <section id="settings" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5" aria-labelledby="settingsTitle">
-    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-      <h2 id="settingsTitle" class="font-semibold text-slate-900">全域設定</h2>
-      <span class="text-xs text-slate-400">變更設定後會自動重新計算所有照片</span>
+  <section id="settings" class="panel-card settings" aria-labelledby="settingsTitle">
+    <div class="panel-head">
+      <h2 id="settingsTitle">全域設定</h2>
+      <span class="xs c400">變更設定後會自動重新計算所有照片</span>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-3">
+    <div class="settings-grid">
       <!-- 輸出格式 -->
       <div>
-        <div class="text-sm font-medium text-slate-700">輸出格式</div>
-        <div id="fmtGroup" role="radiogroup" aria-label="輸出格式" class="mt-2 grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
-          <button type="button" role="radio" data-value="jpg" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition disabled:opacity-40 disabled:cursor-not-allowed">JPG</button>
-          <button type="button" role="radio" data-value="png" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition disabled:opacity-40 disabled:cursor-not-allowed">PNG</button>
-          <button type="button" role="radio" data-value="webp" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition disabled:opacity-40 disabled:cursor-not-allowed">WebP</button>
+        <div class="label">輸出格式</div>
+        <div id="fmtGroup" role="radiogroup" aria-label="輸出格式" class="seg c3">
+          <button type="button" role="radio" data-value="jpg" class="seg-btn">JPG</button>
+          <button type="button" role="radio" data-value="png" class="seg-btn">PNG</button>
+          <button type="button" role="radio" data-value="webp" class="seg-btn">WebP</button>
         </div>
-        <p id="fmtHint" class="text-xs text-slate-500 mt-2 leading-relaxed"></p>
+        <p id="fmtHint" class="hint xs c500 relaxed"></p>
       </div>
 
       <!-- 壓縮模式 -->
       <div>
-        <div class="text-sm font-medium text-slate-700">壓縮模式</div>
-        <div id="modeGroup" role="radiogroup" aria-label="壓縮模式" class="mt-2 grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
-          <button type="button" role="radio" data-value="quality" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">手動品質</button>
-          <button type="button" role="radio" data-value="target" class="seg-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">目標大小上限</button>
+        <div class="label">壓縮模式</div>
+        <div id="modeGroup" role="radiogroup" aria-label="壓縮模式" class="seg c2">
+          <button type="button" role="radio" data-value="quality" class="seg-btn">手動品質</button>
+          <button type="button" role="radio" data-value="target" class="seg-btn">目標大小上限</button>
         </div>
 
-        <div id="qualityPanel" class="mt-3">
-          <div class="flex items-center justify-between text-sm">
-            <label for="quality" class="text-slate-600">畫質</label>
-            <span class="font-semibold tabular-nums text-slate-900"><output id="qualityOut" for="quality">85</output>%</span>
+        <div id="qualityPanel" class="mt3">
+          <div class="row-between sm">
+            <label for="quality" class="c600">畫質</label>
+            <span class="val tnum"><output id="qualityOut" for="quality">85</output>%</span>
           </div>
-          <input id="quality" type="range" min="1" max="100" step="1" value="85" class="w-full mt-1 accent-indigo-600 cursor-pointer">
-          <div class="flex justify-between text-[11px] text-slate-400 -mt-0.5"><span>1% 檔案最小</span><span>100% 畫質最佳</span></div>
-          <p id="qualityNote" class="text-xs text-amber-700 bg-amber-50 rounded-lg px-2.5 py-1.5 mt-2" hidden>PNG 為無損格式，畫質滑桿不適用；可搭配「解析度」縮小尺寸來減少檔案大小。</p>
+          <input id="quality" type="range" min="1" max="100" step="1" value="85" class="range">
+          <div class="scale"><span>1% 檔案最小</span><span>100% 畫質最佳</span></div>
+          <p id="qualityNote" class="note-warn xs" hidden>PNG 為無損格式，畫質滑桿不適用；可搭配「解析度」縮小尺寸來減少檔案大小。</p>
         </div>
 
-        <div id="targetPanel" class="mt-3" hidden>
-          <label for="targetValue" class="text-sm text-slate-600">檔案大小上限（每張）</label>
-          <div class="mt-1 flex gap-2">
-            <input id="targetValue" type="number" inputmode="decimal" min="1" step="any" value="500" class="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-            <select id="targetUnit" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <div id="targetPanel" class="mt3" hidden>
+          <label for="targetValue" class="sm c600">檔案大小上限（每張）</label>
+          <div class="input-row">
+            <input id="targetValue" type="number" inputmode="decimal" min="1" step="any" value="500" class="input ring-focus">
+            <select id="targetUnit" class="input ring-focus" aria-label="大小單位">
               <option value="KB">KB</option>
               <option value="MB">MB</option>
             </select>
           </div>
-          <div id="targetPresets" class="mt-2 flex flex-wrap gap-1.5">
-            <button type="button" data-v="200" data-u="KB" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">200 KB</button>
-            <button type="button" data-v="500" data-u="KB" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">500 KB</button>
-            <button type="button" data-v="1" data-u="MB" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">1 MB</button>
-            <button type="button" data-v="2" data-u="MB" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">2 MB</button>
+          <div id="targetPresets" class="presets">
+            <button type="button" data-v="200" data-u="KB" class="preset xs">200 KB</button>
+            <button type="button" data-v="500" data-u="KB" class="preset xs">500 KB</button>
+            <button type="button" data-v="1" data-u="MB" class="preset xs">1 MB</button>
+            <button type="button" data-v="2" data-u="MB" class="preset xs">2 MB</button>
           </div>
-          <p id="targetError" class="text-xs text-rose-600 mt-1" hidden>請輸入大於 0 的數值。</p>
-          <details class="mt-2 text-xs text-slate-500">
-            <summary class="cursor-pointer select-none hover:text-slate-700">進階：畫質搜尋下限 <span id="minQOut" class="font-semibold tabular-nums">1</span>%</summary>
-            <input id="minQuality" type="range" min="1" max="90" step="1" value="1" class="w-full mt-1 accent-indigo-600" aria-label="畫質搜尋下限">
-            <p class="leading-relaxed mt-1">程式會以二分搜尋在「下限～100%」之間找出不超過上限的最高畫質；若畫質降到下限仍超過上限，才自動等比例縮小解析度。提高下限可避免畫面過度模糊（改以縮小尺寸換取清晰度）。</p>
+          <p id="targetError" class="field-err xs" hidden>請輸入大於 0 的數值。</p>
+          <details class="adv xs">
+            <summary>進階：畫質搜尋下限 <span id="minQOut" class="val tnum" style="color:inherit">1</span>%</summary>
+            <input id="minQuality" type="range" min="1" max="90" step="1" value="1" class="range" aria-label="畫質搜尋下限">
+            <p class="relaxed mt1">程式會以二分搜尋在「下限～95%」之間找出不超過上限的最高畫質；若畫質降到下限仍超過上限，才自動等比例縮小解析度。提高下限可避免畫面過度模糊（改以縮小尺寸換取清晰度）。</p>
           </details>
-          <p id="targetNote" class="text-xs text-amber-700 bg-amber-50 rounded-lg px-2.5 py-1.5 mt-2" hidden>PNG 為無損格式，將僅透過等比例縮小解析度來符合大小上限。</p>
+          <p id="targetNote" class="note-warn xs" hidden>PNG 為無損格式，將僅透過等比例縮小解析度來符合大小上限。</p>
         </div>
       </div>
 
       <!-- 解析度 -->
       <div>
-        <div class="text-sm font-medium text-slate-700">解析度</div>
-        <div id="resizeGroup" role="radiogroup" aria-label="解析度" class="mt-2 grid grid-cols-2 gap-2">
-          <button type="button" role="radio" data-value="original" class="chip-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 hover:border-slate-300 transition">維持原尺寸</button>
-          <button type="button" role="radio" data-value="1920" class="chip-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 hover:border-slate-300 transition">長邊 1920px</button>
-          <button type="button" role="radio" data-value="1280" class="chip-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 hover:border-slate-300 transition">長邊 1280px</button>
-          <button type="button" role="radio" data-value="custom" class="chip-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 hover:border-slate-300 transition">自訂最大寬度</button>
+        <div class="label">解析度</div>
+        <div id="resizeGroup" role="radiogroup" aria-label="解析度" class="chips">
+          <button type="button" role="radio" data-value="original" class="chip-btn">維持原尺寸</button>
+          <button type="button" role="radio" data-value="1920" class="chip-btn">長邊 1920px</button>
+          <button type="button" role="radio" data-value="1280" class="chip-btn">長邊 1280px</button>
+          <button type="button" role="radio" data-value="custom" class="chip-btn">自訂最大寬度</button>
         </div>
-        <div id="customWrap" class="mt-2" hidden>
-          <div class="flex items-center gap-2">
-            <input id="customWidth" type="number" inputmode="numeric" min="16" max="16384" step="1" value="1080" aria-label="自訂最大寬度（px）" class="w-32 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-            <span class="text-sm text-slate-500">px 寬</span>
+        <div id="customWrap" class="mt2" hidden>
+          <div class="inline-row">
+            <input id="customWidth" type="number" inputmode="numeric" min="16" max="16384" step="1" value="1080" aria-label="自訂最大寬度（px）" class="input w32 ring-focus">
+            <span class="sm c500">px 寬</span>
           </div>
-          <p id="customError" class="text-xs text-rose-600 mt-1" hidden>請輸入 16 ～ 16384 之間的整數。</p>
+          <p id="customError" class="field-err xs" hidden>請輸入 16 ～ 16384 之間的整數。</p>
         </div>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">只會縮小、不會放大；長寬比例固定不變形。</p>
+        <p class="hint xs c500 relaxed">只會縮小、不會放大；長寬比例固定不變形。</p>
       </div>
     </div>
   </section>
@@ -176,97 +366,92 @@
   <!-- ============ Drop zone ============ -->
   <input id="fileInput" type="file" multiple hidden
          accept=".heic,.heif,.jpg,.jpeg,.png,.webp,.bmp,.dng,image/heic,image/heif,image/jpeg,image/png,image/webp,image/bmp,image/x-adobe-dng,image/dng">
-  <section id="dropZone" role="button" tabindex="0" aria-label="選擇或拖曳照片"
-           class="mt-5 rounded-2xl border-2 border-dashed border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer px-5 py-9 sm:py-12 text-center">
-    <div class="mx-auto w-14 h-14 rounded-2xl bg-indigo-50 grid place-items-center">
-      <svg viewBox="0 0 24 24" class="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+  <section id="dropZone" class="drop" role="button" tabindex="0" aria-label="選擇或拖曳照片">
+    <div class="drop-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
     </div>
-    <p class="mt-4 text-base sm:text-lg font-semibold text-slate-800">點擊選擇照片，或將照片拖曳到這裡</p>
-    <p class="mt-1 text-sm text-slate-500">也可以直接按 <kbd id="pasteKey" class="px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-xs font-mono">Ctrl+V</kbd> 貼上剪貼簿中的圖片</p>
-    <p class="mt-3 text-xs text-slate-400">支援 HEIC・HEIF・JPG・JPEG・PNG・WebP・BMP，以及 iPhone ProRAW（DNG），可一次多選</p>
+    <p class="drop-title">點擊選擇照片，或將照片拖曳到這裡</p>
+    <p class="mt1 sm c500">也可以直接按 <kbd id="pasteKey">Ctrl+V</kbd> 貼上剪貼簿中的圖片</p>
+    <p class="mt3 xs c400">支援 HEIC・HEIF・JPG・JPEG・PNG・WebP・BMP，以及 iPhone ProRAW（DNG），可一次多選</p>
   </section>
 
   <!-- ============ Toolbar (sticky) ============ -->
-  <section id="toolbar" class="sticky top-2 z-20 mt-5" hidden>
-    <div class="bg-white/95 backdrop-blur rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-      <div class="min-w-0 flex-1">
-        <p id="sumCount" class="text-sm font-semibold text-slate-900"></p>
-        <p id="sumSize" class="text-sm text-slate-600 mt-0.5"></p>
-        <div class="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-          <div id="progressBar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width:0%"></div>
-        </div>
+  <section id="toolbar" class="toolbar" hidden>
+    <div class="panel-card tb">
+      <div class="tb-info">
+        <p id="sumCount" class="sm"></p>
+        <p id="sumSize" class="sm c600" style="margin-top:.125rem"></p>
+        <div class="progress"><div id="progressBar"></div></div>
       </div>
-      <div class="flex gap-2 shrink-0">
-        <button id="addMoreBtn" type="button" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">＋ 加入</button>
-        <button id="clearBtn" type="button" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">清除全部</button>
-        <button id="zipBtn" type="button" disabled class="flex-[2] sm:flex-none px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-sm transition">全部打包下載 (.ZIP)</button>
+      <div class="tb-actions">
+        <button id="addMoreBtn" type="button" class="btn btn-ghost">＋ 加入</button>
+        <button id="clearBtn" type="button" class="btn btn-ghost">清除全部</button>
+        <button id="zipBtn" type="button" class="btn btn-primary" disabled>全部打包下載 (.ZIP)</button>
       </div>
     </div>
   </section>
 
   <!-- ============ List ============ -->
-  <section id="list" class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-live="polite"></section>
+  <section id="list" class="list" aria-live="polite"></section>
 
   <!-- ============ Info ============ -->
-  <section class="mt-8 grid gap-3 sm:grid-cols-3 text-sm">
-    <div class="rounded-2xl bg-white border border-slate-200 p-4">
-      <p class="font-semibold text-slate-900">🔒 隱私優先</p>
-      <p class="text-slate-500 mt-1 leading-relaxed">照片只在你的瀏覽器記憶體中以 Canvas 處理，不會傳送到任何伺服器。關閉分頁後資料即消失。</p>
+  <section class="info sm">
+    <div class="info-card">
+      <p class="t">🔒 隱私優先</p>
+      <p class="c500 mt1 relaxed">照片只在你的瀏覽器記憶體中以 Canvas 處理，不會傳送到任何伺服器。關閉分頁後資料即消失。</p>
     </div>
-    <div class="rounded-2xl bg-white border border-slate-200 p-4">
-      <p class="font-semibold text-slate-900">📱 iPhone HEIC、ProRAW 也能轉</p>
-      <p class="text-slate-500 mt-1 leading-relaxed">不支援 HEIC 的瀏覽器會自動載入新版解碼元件（支援 iOS 18 以後的照片）。DNG 則擷取檔案內嵌的預覽圖來轉檔，不解碼原始感光資料，無法調整曝光或白平衡。</p>
+    <div class="info-card">
+      <p class="t">📱 iPhone HEIC、ProRAW 也能轉</p>
+      <p class="c500 mt1 relaxed">不支援 HEIC 的瀏覽器會自動載入新版解碼元件（支援 iOS 18 以後的照片）。DNG 則擷取檔案內嵌的預覽圖來轉檔，不解碼原始感光資料，無法調整曝光或白平衡。</p>
     </div>
-    <div class="rounded-2xl bg-white border border-slate-200 p-4">
-      <p class="font-semibold text-slate-900">🧩 相容舊系統</p>
-      <p class="text-slate-500 mt-1 leading-relaxed">JPG 輸出副檔名固定為大寫 <code class="font-mono text-slate-700">.JPG</code>，透明背景會自動補成白色，避免變黑底。</p>
+    <div class="info-card">
+      <p class="t">🧩 相容舊系統</p>
+      <p class="c500 mt1 relaxed">JPG 輸出副檔名固定為大寫 <code>.JPG</code>，透明背景會自動補成白色，避免變黑底。</p>
     </div>
   </section>
 </main>
 
-<footer class="border-t border-slate-200 bg-white">
-  <div class="max-w-6xl mx-auto px-4 py-5 text-xs text-slate-400 leading-relaxed">
+<footer class="footer">
+  <div class="wrap xs c400 relaxed">
     純前端靜態網頁工具，所有轉檔、壓縮與打包皆於本機瀏覽器完成。首次轉換 HEIC 或打包 ZIP 時，會從公開 CDN 下載對應的程式元件（不含任何照片資料）。
   </div>
 </footer>
 
 <!-- ============ Drag overlay ============ -->
-<div id="dragOverlay" class="fixed inset-0 z-40 bg-indigo-600/15 backdrop-blur-[2px] p-4 sm:p-8 pointer-events-none" hidden>
-  <div class="w-full h-full rounded-3xl border-4 border-dashed border-indigo-500 bg-white/70 grid place-items-center">
-    <p class="text-lg sm:text-2xl font-bold text-indigo-700">放開以加入照片</p>
-  </div>
+<div id="dragOverlay" class="drag-overlay" hidden>
+  <div><p>放開以加入照片</p></div>
 </div>
 
 <!-- ============ Preview modal ============ -->
-<div id="modal" class="fixed inset-0 z-50 bg-slate-900/70 p-3 sm:p-6 flex items-center justify-center" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-full flex flex-col overflow-hidden">
-    <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200">
-      <p id="modalTitle" class="font-semibold text-slate-900 truncate"></p>
-      <button id="modalClose" type="button" class="shrink-0 w-9 h-9 rounded-full hover:bg-slate-100 grid place-items-center text-slate-500" aria-label="關閉">
-        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <p id="modalTitle" class="truncate"></p>
+      <button id="modalClose" type="button" class="icon-btn" aria-label="關閉">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <div class="checker flex-1 min-h-0 grid place-items-center overflow-auto">
-      <img id="modalImg" alt="轉檔結果預覽" class="max-w-full max-h-[70vh] object-contain">
+    <div class="modal-body checker">
+      <img id="modalImg" alt="轉檔結果預覽">
     </div>
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 border-t border-slate-200">
-      <p id="modalInfo" class="text-sm text-slate-600"></p>
-      <button id="modalDownload" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:bg-slate-300">下載</button>
+    <div class="modal-foot">
+      <p id="modalInfo" class="sm c600"></p>
+      <button id="modalDownload" type="button" class="btn-sm">下載</button>
     </div>
   </div>
 </div>
 
 <!-- ============ Toasts ============ -->
-<div id="toasts" class="fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 pointer-events-none" aria-live="assertive"></div>
+<div id="toasts" class="toasts" aria-live="assertive"></div>
 
 <script>
-(function () {
+(() => {
   'use strict';
 
   /* ------------------------------------------------------------------
    * 常數設定
    * ------------------------------------------------------------------ */
-  var CDN = {
+  const CDN = {
     // 主要 HEIC 解碼器：heic-to 持續跟進 libheif 新版，可解 iOS 18 以後的 HEIC
     heicTo: {
       global: 'HeicTo',
@@ -296,30 +481,32 @@
     }
   };
 
-  var MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+  const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
   // JPG 副檔名強制大寫 .JPG（相容舊型上傳系統）
-  var EXT = { jpg: '.JPG', png: '.png', webp: '.webp' };
-  var FMT_LABEL = { jpg: 'JPG', png: 'PNG', webp: 'WebP' };
-  var FMT_HINT = {
+  const EXT = { jpg: '.JPG', png: '.png', webp: '.webp' };
+  const FMT_LABEL = { jpg: 'JPG', png: 'PNG', webp: 'WebP' };
+  const FMT_HINT = {
     jpg: '相容性最佳。副檔名固定為大寫 .JPG；透明區域會自動補成白色 (#FFFFFF)。',
     png: '無損壓縮並保留透明背景，檔案通常較大。',
     webp: '高壓縮率的網頁格式，可保留透明背景，檔案通常最小。'
   };
-  var MAX_FILE_BYTES = 300 * 1024 * 1024;
-  var SETTINGS_KEY = 'photo-converter-settings-v1';
+  const MAX_FILE_BYTES = 300 * 1024 * 1024;
+  const SETTINGS_KEY = 'photo-converter-settings-v1';
+  const HEIC_CACHE_LIMIT = 5;   // 全站最多同時保留 5 張 HEIC 解碼結果（LRU）
+  const TARGET_TOP_Q = 95;      // 目標大小模式的畫質探測上限（避開 q=1.0 的 4:4:4 肥大檔）
 
-  var ua = navigator.userAgent || '';
-  var isIOS = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var isMobile = isIOS || /Android|Mobi/i.test(ua);
-  var isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || ua);
+  const ua = navigator.userAgent || '';
+  const isIOS = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isMobile = isIOS || /Android|Mobi/i.test(ua);
+  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || ua);
 
   // 瀏覽器 Canvas 尺寸上限（iOS Safari 約 1,677 萬像素）
-  var LIMITS = {
-    maxPixels: isMobile ? 16000000 : 64000000,
+  const LIMITS = {
+    maxPixels: isMobile ? 16e6 : 64e6,
     maxSide: isMobile ? 8192 : 16384
   };
 
-  var DEFAULTS = {
+  const DEFAULTS = {
     format: 'jpg',
     mode: 'quality',
     quality: 85,
@@ -331,9 +518,124 @@
   };
 
   /* ------------------------------------------------------------------
-   * 狀態
+   * 工具函式
    * ------------------------------------------------------------------ */
-  var state = {
+  const AppError = (message, { memory = false, fatal = false } = {}) => {
+    const e = new Error(message);
+    e.name = memory ? 'MemoryError' : 'AppError';
+    e.userMessage = message;
+    e.fatal = fatal;
+    return e;
+  };
+
+  const isMemoryError = (e) => {
+    if (!e) return false;
+    if (e.name === 'MemoryError' || e instanceof RangeError) return true;
+    return /out of memory|memory|allocation failed|array buffer allocation/i.test(String(e.message ?? e));
+  };
+
+  const friendlyError = (e) => {
+    if (isMemoryError(e)) {
+      return '瀏覽器記憶體不足或圖片尺寸過大。建議改用「長邊 1920px」等縮小選項、減少一次處理的張數，或關閉其他分頁後按「重試」。';
+    }
+    return e?.userMessage || `處理失敗：${e?.message || String(e)}`;
+  };
+
+  const errText = (e) => {
+    if (!e) return '未知錯誤';
+    if (e.message) return e.message;
+    if (e.code != null) return `code ${e.code}`;
+    return String(e);
+  };
+
+  const fmtBytes = (n) => {
+    if (n == null || isNaN(n)) return '—';
+    if (n < 1024) return `${n} B`;
+    const kb = n / 1024;
+    if (kb < 1024) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
+    const mb = kb / 1024;
+    if (mb < 1024) return `${mb < 100 ? mb.toFixed(1) : Math.round(mb)} MB`;
+    return `${(mb / 1024).toFixed(2)} GB`;
+  };
+
+  const changeText = (orig, out) => {
+    if (!orig) return { text: '', cls: '' };
+    const r = (1 - out / orig) * 100;
+    return r >= 0
+      ? { text: `減少 ${r.toFixed(1)}%`, cls: 'good' }
+      : { text: `增加 ${(-r).toFixed(1)}%`, cls: 'bad' };
+  };
+
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = () => {
+    const d = new Date();
+    return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  };
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  const stripExt = (name) => String(name || '').replace(/\.[^.\\/]*$/, '') || 'image';
+  const sanitizeName = (name) => String(name).replace(/[\\/:*?"<>|\u0000-\u001F]/g, '_').replace(/^\.+/, '').trim() || 'image';
+  const getExt = (name) => (String(name || '').match(/\.([^.\\/]+)$/)?.[1] || '').toLowerCase();
+
+  const canEncodeWebP = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 1;
+      return c.toDataURL('image/webp').startsWith('data:image/webp');
+    } catch { return false; }
+  };
+
+  const readRange = (file, start, end) => {
+    const blob = file.slice(start, end);
+    if (blob.arrayBuffer) return blob.arrayBuffer();
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = () => reject(fr.error);
+      fr.readAsArrayBuffer(blob);
+    });
+  };
+
+  const downloadBlob = (blob, name) => {
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href: url, download: name, rel: 'noopener' });
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+
+  /* ------------------------------------------------------------------
+   * 狀態與 DOM
+   * ------------------------------------------------------------------ */
+  const loadSettings = () => {
+    const s = { ...DEFAULTS };
+    try {
+      const v = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+      if (v) {
+        if (MIME[v.format]) s.format = v.format;
+        if (v.mode === 'quality' || v.mode === 'target') s.mode = v.mode;
+        if (v.quality >= 1 && v.quality <= 100) s.quality = Math.round(v.quality);
+        if (v.targetValue > 0) s.targetValue = Number(v.targetValue);
+        if (v.targetUnit === 'KB' || v.targetUnit === 'MB') s.targetUnit = v.targetUnit;
+        if (v.minQuality >= 1 && v.minQuality <= 90) s.minQuality = Math.round(v.minQuality);
+        if (['original', '1920', '1280', 'custom'].includes(v.resize)) s.resize = v.resize;
+        if (v.customWidth >= 16 && v.customWidth <= 16384) s.customWidth = Math.round(v.customWidth);
+      }
+    } catch { /* 無痕模式或資料損毀時忽略 */ }
+    return s;
+  };
+  const saveSettings = () => {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch { /* 忽略 */ }
+  };
+
+  const state = {
     items: [],
     settings: loadSettings(),
     gen: 0,          // 設定版本號；設定變更即遞增，舊工作自動作廢
@@ -341,338 +643,278 @@
     hold: false,     // 調整滑桿時暫停佇列（防抖）
     zipping: false
   };
-  var nextId = 1;
-  var CANCELLED = new Error('cancelled');
-  var webpSupported = canEncodeWebP();
+  let nextId = 1;
+  const CANCELLED = new Error('cancelled');
+  const webpSupported = canEncodeWebP();
 
-  /* ------------------------------------------------------------------
-   * DOM
-   * ------------------------------------------------------------------ */
-  function $(sel, root) { return (root || document).querySelector(sel); }
-  var el = {
-    fmtGroup: $('#fmtGroup'), fmtHint: $('#fmtHint'),
-    modeGroup: $('#modeGroup'),
-    qualityPanel: $('#qualityPanel'), quality: $('#quality'), qualityOut: $('#qualityOut'), qualityNote: $('#qualityNote'),
-    targetPanel: $('#targetPanel'), targetValue: $('#targetValue'), targetUnit: $('#targetUnit'),
-    targetPresets: $('#targetPresets'), targetError: $('#targetError'), targetNote: $('#targetNote'),
-    minQuality: $('#minQuality'), minQOut: $('#minQOut'),
-    resizeGroup: $('#resizeGroup'), customWrap: $('#customWrap'), customWidth: $('#customWidth'), customError: $('#customError'),
-    fileInput: $('#fileInput'), dropZone: $('#dropZone'), pasteKey: $('#pasteKey'),
-    toolbar: $('#toolbar'), sumCount: $('#sumCount'), sumSize: $('#sumSize'), progressBar: $('#progressBar'),
-    zipBtn: $('#zipBtn'), clearBtn: $('#clearBtn'), addMoreBtn: $('#addMoreBtn'),
-    list: $('#list'), dragOverlay: $('#dragOverlay'),
-    modal: $('#modal'), modalTitle: $('#modalTitle'), modalImg: $('#modalImg'), modalInfo: $('#modalInfo'),
-    modalDownload: $('#modalDownload'), modalClose: $('#modalClose'),
-    toasts: $('#toasts'), compatBanner: $('#compatBanner')
-  };
-
-  /* ------------------------------------------------------------------
-   * 工具函式
-   * ------------------------------------------------------------------ */
-  function AppError(message, opts) {
-    var e = new Error(message);
-    opts = opts || {};
-    e.name = opts.memory ? 'MemoryError' : 'AppError';
-    e.userMessage = message;
-    e.fatal = !!opts.fatal;
-    return e;
-  }
-
-  function isMemoryError(e) {
-    if (!e) return false;
-    if (e.name === 'MemoryError' || e instanceof RangeError) return true;
-    var m = String(e.message || e);
-    return /out of memory|memory|allocation failed|array buffer allocation/i.test(m);
-  }
-
-  function friendlyError(e) {
-    if (isMemoryError(e)) {
-      return '瀏覽器記憶體不足或圖片尺寸過大。建議改用「長邊 1920px」等縮小選項、減少一次處理的張數，或關閉其他分頁後按「重試」。';
-    }
-    if (e && e.userMessage) return e.userMessage;
-    return '處理失敗：' + ((e && e.message) || String(e));
-  }
-
-  function fmtBytes(n) {
-    if (n == null || isNaN(n)) return '—';
-    if (n < 1024) return n + ' B';
-    var kb = n / 1024;
-    if (kb < 1024) return (kb < 10 ? kb.toFixed(1) : Math.round(kb)) + ' KB';
-    var mb = kb / 1024;
-    if (mb < 1024) return (mb < 100 ? mb.toFixed(1) : Math.round(mb)) + ' MB';
-    return (mb / 1024).toFixed(2) + ' GB';
-  }
-
-  function changeText(orig, out) {
-    if (!orig) return { text: '', cls: '' };
-    var r = (1 - out / orig) * 100;
-    if (r >= 0) return { text: '減少 ' + r.toFixed(1) + '%', cls: 'text-emerald-700' };
-    return { text: '增加 ' + (-r).toFixed(1) + '%', cls: 'text-amber-700' };
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function stamp() {
-    var d = new Date();
-    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
-  }
-
-  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
-  function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
-
-  function stripExt(name) {
-    var base = String(name || '').replace(/\.[^.\\/]*$/, '');
-    return base || 'image';
-  }
-  function sanitizeName(name) {
-    var s = String(name).replace(/[\\/:*?"<>|\u0000-\u001F]/g, '_').replace(/^\.+/, '').trim();
-    return s || 'image';
-  }
-  function getExt(name) {
-    var m = String(name || '').match(/\.([^.\\/]+)$/);
-    return m ? m[1].toLowerCase() : '';
-  }
-
-  function canEncodeWebP() {
-    try {
-      var c = document.createElement('canvas');
-      c.width = c.height = 1;
-      return c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
-    } catch (e) { return false; }
-  }
-
-  function readHead(file, n) { return readRange(file, 0, n); }
-  function readRange(file, start, end) {
-    var blob = file.slice(start, end);
-    if (blob.arrayBuffer) return blob.arrayBuffer();
-    return new Promise(function (resolve, reject) {
-      var fr = new FileReader();
-      fr.onload = function () { resolve(fr.result); };
-      fr.onerror = function () { reject(fr.error); };
-      fr.readAsArrayBuffer(blob);
-    });
-  }
-
-  function downloadBlob(blob, name) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.rel = 'noopener';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-  }
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const el = Object.fromEntries([
+    'fmtGroup', 'fmtHint', 'modeGroup',
+    'qualityPanel', 'quality', 'qualityOut', 'qualityNote',
+    'targetPanel', 'targetValue', 'targetUnit', 'targetPresets', 'targetError', 'targetNote',
+    'minQuality', 'minQOut',
+    'resizeGroup', 'customWrap', 'customWidth', 'customError',
+    'fileInput', 'dropZone', 'pasteKey',
+    'toolbar', 'sumCount', 'sumSize', 'progressBar', 'zipBtn', 'clearBtn', 'addMoreBtn',
+    'list', 'dragOverlay',
+    'modal', 'modalTitle', 'modalImg', 'modalInfo', 'modalDownload', 'modalClose',
+    'toasts', 'compatBanner'
+  ].map((id) => [id, document.getElementById(id)]));
 
   /* ------------------------------------------------------------------
    * Toast
    * ------------------------------------------------------------------ */
-  function toast(msg, type) {
-    type = type || 'info';
-    var colors = {
-      info: 'bg-slate-900 text-white',
-      success: 'bg-emerald-600 text-white',
-      error: 'bg-rose-600 text-white',
-      warn: 'bg-amber-500 text-white'
-    };
-    var t = document.createElement('div');
-    t.className = 'toast-in pointer-events-auto max-w-md w-full sm:w-auto rounded-xl px-4 py-2.5 shadow-lg text-sm ' + (colors[type] || colors.info);
+  const toast = (msg, type = 'info') => {
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
     t.textContent = msg;
     el.toasts.appendChild(t);
-    setTimeout(function () {
-      t.style.transition = 'opacity .3s';
+    setTimeout(() => {
       t.style.opacity = '0';
-      setTimeout(function () { t.remove(); }, 300);
+      setTimeout(() => t.remove(), 300);
     }, type === 'error' ? 7000 : 3500);
-  }
+  };
 
   /* ------------------------------------------------------------------
    * CDN 函式庫延遲載入（含備援網址）
    * ------------------------------------------------------------------ */
-  var libPromises = {};
-  function injectScript(url) {
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      var timer = setTimeout(function () { s.remove(); reject(new Error('timeout')); }, 45000);
-      s.src = url;
-      s.async = true;
-      s.onload = function () { clearTimeout(timer); resolve(); };
-      s.onerror = function () { clearTimeout(timer); s.remove(); reject(new Error('load error')); };
-      document.head.appendChild(s);
-    });
-  }
-  function loadLib(key) {
-    var lib = CDN[key];
+  const libPromises = {};
+  const injectScript = (url) => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    const timer = setTimeout(() => { s.remove(); reject(new Error('timeout')); }, 45000);
+    s.src = url;
+    s.async = true;
+    s.onload = () => { clearTimeout(timer); resolve(); };
+    s.onerror = () => { clearTimeout(timer); s.remove(); reject(new Error('load error')); };
+    document.head.appendChild(s);
+  });
+
+  const loadLib = (key) => {
+    const lib = CDN[key];
     if (window[lib.global]) return Promise.resolve(window[lib.global]);
-    if (libPromises[key]) return libPromises[key];
-    libPromises[key] = (async function () {
-      for (var i = 0; i < lib.urls.length; i++) {
+    libPromises[key] ??= (async () => {
+      for (const url of lib.urls) {
         try {
-          await injectScript(lib.urls[i]);
+          await injectScript(url);
           if (window[lib.global]) return window[lib.global];
-        } catch (e) { /* 換下一個 CDN */ }
+        } catch { /* 換下一個 CDN */ }
       }
       delete libPromises[key];
-      var err = AppError('無法載入' + lib.label + '，請確認網路連線（首次使用需從 CDN 下載）後再按「重試」。');
+      const err = AppError(`無法載入${lib.label}，請確認網路連線（首次使用需從 CDN 下載）後再按「重試」。`);
       err.loadError = true;
       throw err;
     })();
     return libPromises[key];
-  }
+  };
 
   /* ------------------------------------------------------------------
    * 格式偵測（依檔頭 magic bytes，不依賴副檔名或 MIME）
    * ------------------------------------------------------------------ */
-  async function sniff(file) {
-    var ext = getExt(file.name);
-    var b;
-    try { b = new Uint8Array(await readHead(file, 64)); } catch (e) { b = new Uint8Array(0); }
-    function str(o, l) {
-      var s = '';
-      for (var i = o; i < o + l && i < b.length; i++) s += String.fromCharCode(b[i]);
-      return s;
-    }
-    if (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return { label: ext === 'jpg' ? 'JPG' : 'JPEG', heic: false };
-    if (b.length >= 4 && b[0] === 0x89 && str(1, 3) === 'PNG') return { label: 'PNG', heic: false };
-    if (str(0, 4) === 'RIFF' && str(8, 4) === 'WEBP') return { label: 'WebP', heic: false };
-    if (str(0, 2) === 'BM' && b.length > 14) return { label: 'BMP', heic: false };
+  const HEIC_BRANDS = ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs'];
+  const RAW_EXTS = ['dng', 'cr2', 'nef', 'arw', 'pef', 'srw', 'tif', 'tiff'];
+
+  const sniff = async (file) => {
+    const ext = getExt(file.name);
+    let b;
+    try { b = new Uint8Array(await readRange(file, 0, 64)); } catch { b = new Uint8Array(0); }
+    const str = (o, l) => String.fromCharCode(...b.subarray(o, o + l));
+
+    if (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return { label: ext === 'jpg' ? 'JPG' : 'JPEG' };
+    if (b.length >= 4 && b[0] === 0x89 && str(1, 3) === 'PNG') return { label: 'PNG' };
+    if (str(0, 4) === 'RIFF' && str(8, 4) === 'WEBP') return { label: 'WebP' };
+    if (str(0, 2) === 'BM' && b.length > 14) return { label: 'BMP' };
     if (str(4, 4) === 'ftyp') {
-      var boxSize = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0;
-      var brands = [str(8, 4)];
-      for (var i = 16; i + 4 <= Math.min(boxSize || 32, b.length); i += 4) brands.push(str(i, 4));
-      var heicBrands = ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs'];
-      if (brands.some(function (x) { return heicBrands.indexOf(x) >= 0; })) return { label: ext === 'heif' ? 'HEIF' : 'HEIC', heic: true };
-      if (brands.indexOf('avif') >= 0 || brands.indexOf('avis') >= 0) return { label: 'AVIF', heic: false };
-      if (brands.indexOf('mif1') >= 0 || brands.indexOf('msf1') >= 0) return { label: 'HEIF', heic: true };
+      const boxSize = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0;
+      const brands = [str(8, 4)];
+      for (let i = 16; i + 4 <= Math.min(boxSize || 32, b.length); i += 4) brands.push(str(i, 4));
+      if (brands.some((x) => HEIC_BRANDS.includes(x))) return { label: ext === 'heif' ? 'HEIF' : 'HEIC', heic: true };
+      if (brands.includes('avif') || brands.includes('avis')) return { label: 'AVIF' };
+      if (brands.includes('mif1') || brands.includes('msf1')) return { label: 'HEIF', heic: true };
     }
-    if (str(0, 3) === 'GIF') return { label: 'GIF', heic: false };
+    if (str(0, 3) === 'GIF') return { label: 'GIF' };
     // TIFF 結構：DNG（iPhone ProRAW）以及 CR2 / NEF / ARW 等 TIFF 型 RAW
     if ((str(0, 2) === 'II' && b[2] === 0x2A && b[3] === 0) || (str(0, 2) === 'MM' && b[2] === 0 && b[3] === 0x2A)) {
-      var rl = ['dng', 'cr2', 'nef', 'arw', 'pef', 'srw', 'tif', 'tiff'].indexOf(ext) >= 0 ? ext.toUpperCase() : 'TIFF';
+      let rl = RAW_EXTS.includes(ext) ? ext.toUpperCase() : 'TIFF';
       if (rl === 'TIF') rl = 'TIFF';
-      return { label: rl, heic: false, raw: true };
+      return { label: rl, raw: true };
     }
-    if (ext === 'dng') return { label: 'DNG', heic: false, raw: true };
+    if (ext === 'dng') return { label: 'DNG', raw: true };
     // 檔頭無法辨識：依副檔名 / MIME 嘗試（若實際損壞會在解碼時提示）
-    var t = (file.type || '').toLowerCase();
+    const t = (file.type || '').toLowerCase();
     if (/heic|heif/.test(t) || ext === 'heic' || ext === 'heif') return { label: (ext || 'heic').toUpperCase(), heic: true };
-    if (['jpg', 'jpeg', 'png', 'webp', 'bmp'].indexOf(ext) >= 0) return { label: ext.toUpperCase(), heic: false };
+    if (['jpg', 'jpeg', 'png', 'webp', 'bmp'].includes(ext)) return { label: ext.toUpperCase() };
     return null;
-  }
+  };
 
   /* ------------------------------------------------------------------
    * 影像解碼
+   * drawable = { src: CanvasImageSource, w, h, close() }
    * ------------------------------------------------------------------ */
-  async function loadDrawable(blob) {
+  const wrapBitmap = (bmp) => ({
+    src: bmp, w: bmp.width, h: bmp.height,
+    close: () => { try { bmp.close(); } catch { /* 已釋放 */ } }
+  });
+
+  const loadImg = (blob) => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.decoding = 'async';
+    const timer = setTimeout(() => {
+      URL.revokeObjectURL(url); img.removeAttribute('src');
+      reject(new Error('decode timeout'));
+    }, 60000);
+    img.onload = () => {
+      clearTimeout(timer);
+      if (!img.naturalWidth || !img.naturalHeight) { URL.revokeObjectURL(url); reject(new Error('empty image')); return; }
+      resolve({
+        src: img, w: img.naturalWidth, h: img.naturalHeight,
+        close: () => { URL.revokeObjectURL(url); img.removeAttribute('src'); }
+      });
+    };
+    img.onerror = () => { clearTimeout(timer); URL.revokeObjectURL(url); reject(new Error('decode error')); };
+    img.src = url;
+  });
+
+  const loadDrawable = async (blob) => {
     if (typeof createImageBitmap === 'function') {
       try {
-        var bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
-        if (bmp.width && bmp.height) {
-          return { src: bmp, w: bmp.width, h: bmp.height, close: function () { try { bmp.close(); } catch (e) {} } };
-        }
-        try { bmp.close(); } catch (e) {}
-      } catch (e) { /* 改用 <img> 解碼 */ }
+        const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+        if (bmp.width && bmp.height) return wrapBitmap(bmp);
+        bmp.close?.();
+      } catch { /* 改用 <img> 解碼 */ }
     }
-    return new Promise(function (resolve, reject) {
-      var url = URL.createObjectURL(blob);
-      var img = new Image();
-      img.decoding = 'async';
-      var timer = setTimeout(function () {
-        URL.revokeObjectURL(url); img.removeAttribute('src');
-        reject(new Error('decode timeout'));
-      }, 60000);
-      img.onload = function () {
-        clearTimeout(timer);
-        if (!img.naturalWidth || !img.naturalHeight) { URL.revokeObjectURL(url); reject(new Error('empty image')); return; }
-        resolve({
-          src: img, w: img.naturalWidth, h: img.naturalHeight,
-          close: function () { URL.revokeObjectURL(url); img.removeAttribute('src'); }
-        });
-      };
-      img.onerror = function () { clearTimeout(timer); URL.revokeObjectURL(url); reject(new Error('decode error')); };
-      img.src = url;
-    });
-  }
+    return loadImg(blob);
+  };
 
-  function errText(e) {
-    if (!e) return '未知錯誤';
-    if (e.message) return e.message;
-    if (e.code != null) return 'code ' + e.code;
-    return String(e);
-  }
+  // 直接由 canvas 建立 drawable（免除編碼後再解碼），不支援時以 <img> 解碼備援 blob
+  const drawableFromCanvas = async (canvas, fallbackBlob) => {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bmp = await createImageBitmap(canvas);
+        if (bmp.width && bmp.height) return wrapBitmap(bmp);
+        bmp.close?.();
+      } catch (e) { if (isMemoryError(e)) throw e; }
+    }
+    return loadImg(fallbackBlob);
+  };
+
+  /* ------------------------------------------------------------------
+   * HEIC 解碼快取（LRU：最多保留 HEIC_CACHE_LIMIT 張）
+   * ------------------------------------------------------------------ */
+  const heicLRU = new Map(); // id → item，插入順序即新舊順序
+
+  const cacheDecoded = (item, blob) => {
+    item.decodedBlob = blob;
+    heicLRU.delete(item.id);
+    heicLRU.set(item.id, item);
+    while (heicLRU.size > HEIC_CACHE_LIMIT) {
+      const [oldId, old] = heicLRU.entries().next().value;
+      heicLRU.delete(oldId);
+      old.decodedBlob = null; // 交由 GC 回收；之後需要時再從 item.file 重新解碼
+    }
+  };
+  const touchDecoded = (item) => {
+    if (heicLRU.delete(item.id)) heicLRU.set(item.id, item);
+  };
+  const dropDecoded = (item) => {
+    heicLRU.delete(item.id);
+    item.decodedBlob = null;
+  };
 
   // HEIC 解碼鏈：heic-to（新版 libheif）→ heic2any（備援）
-  async function decodeHeic(item) {
-    var details = [], loadFails = 0;
-    var decoders = [
-      {
-        key: 'heicTo',
-        run: function (g) {
-          var fn = typeof g === 'function' ? g : (g && (g.heicTo || g.default));
-          if (typeof fn !== 'function') throw new Error('heic-to 介面異常');
-          return fn({ blob: item.file, type: 'image/png' });
-        }
-      },
-      {
-        key: 'heic2any',
-        run: function (g) {
-          var fn = typeof g === 'function' ? g : (g && g.default);
-          if (typeof fn !== 'function') throw new Error('heic2any 介面異常');
-          return fn({ blob: item.file, toType: 'image/png' });
-        }
+  const HEIC_DECODERS = [
+    {
+      key: 'heicTo',
+      run: (g, file) => {
+        const fn = typeof g === 'function' ? g : (g?.heicTo || g?.default);
+        if (typeof fn !== 'function') throw new Error('heic-to 介面異常');
+        return fn({ blob: file, type: 'image/png' });
       }
-    ];
-    for (var i = 0; i < decoders.length; i++) {
-      var lib;
-      try { lib = await loadLib(decoders[i].key); }
-      catch (e) { loadFails++; continue; }
-      try {
-        var out = await decoders[i].run(lib);
-        var blob = Array.isArray(out) ? out[0] : out;
-        if (blob && blob.size) return blob;
-        details.push(decoders[i].key + ': 未取得影像資料');
-      } catch (e) {
-        if (isMemoryError(e)) throw AppError('解碼 HEIC 時記憶體不足', { memory: true });
-        details.push(decoders[i].key + ': ' + errText(e));
+    },
+    {
+      key: 'heic2any',
+      run: (g, file) => {
+        const fn = typeof g === 'function' ? g : g?.default;
+        if (typeof fn !== 'function') throw new Error('heic2any 介面異常');
+        return fn({ blob: file, toType: 'image/png' });
       }
     }
-    if (loadFails === decoders.length) {
-      var le = AppError('無法載入 HEIC 解碼元件，請確認網路連線（首次使用需從 CDN 下載數 MB）後再按「重試」。');
+  ];
+
+  const decodeHeic = async (item) => {
+    const details = [];
+    let loadFails = 0;
+    for (const dec of HEIC_DECODERS) {
+      let lib;
+      try { lib = await loadLib(dec.key); }
+      catch { loadFails++; continue; }
+      try {
+        const out = await dec.run(lib, item.file);
+        const blob = Array.isArray(out) ? out[0] : out;
+        if (blob?.size) return blob;
+        details.push(`${dec.key}: 未取得影像資料`);
+      } catch (e) {
+        if (isMemoryError(e)) throw AppError('解碼 HEIC 時記憶體不足', { memory: true });
+        details.push(`${dec.key}: ${errText(e)}`);
+      }
+    }
+    if (loadFails === HEIC_DECODERS.length) {
+      const le = AppError('無法載入 HEIC 解碼元件，請確認網路連線（首次使用需從 CDN 下載數 MB）後再按「重試」。');
       le.loadError = true;
       throw le;
     }
-    if (window.console) console.warn('[HEIC 解碼失敗]', details);
-    throw AppError('HEIC 解碼失敗：檔案可能已損壞，或使用了解碼元件尚未支援的格式。可在 iPhone「照片」App 分享／匯出為 JPEG 後再試。（' + details.join('；') + '）', { fatal: true });
-  }
+    console.warn('[HEIC 解碼失敗]', details);
+    throw AppError(`HEIC 解碼失敗：檔案可能已損壞，或使用了解碼元件尚未支援的格式。可在 iPhone「照片」App 分享／匯出為 JPEG 後再試。（${details.join('；')}）`, { fatal: true });
+  };
 
   /* ------------------------------------------------------------------
    * RAW（DNG / iPhone ProRAW）內嵌預覽擷取
    * DNG 為 TIFF 結構：在各 IFD 中找出瀏覽器可解碼的預覽影像，
    * 略過原始感光資料（CFA / LinearRaw）與語意遮罩等非預覽圖層。
    * ------------------------------------------------------------------ */
-  var TIFF_TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4 };
-  var TIFF_WANT = { 254: 1, 256: 1, 257: 1, 258: 1, 259: 1, 262: 1, 273: 1, 274: 1, 277: 1, 279: 1, 284: 1, 322: 1, 323: 1, 324: 1, 325: 1, 330: 1, 513: 1, 514: 1, 50706: 1 };
-  var NO_PREVIEW_MSG = '這個 RAW 檔沒有瀏覽器可解碼的內嵌預覽圖。請先在 iPhone「照片」App 匯出為 JPEG / HEIC 後再轉檔。';
+  const TIFF_TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4 };
+  const TIFF_WANT = new Set([254, 256, 257, 258, 259, 262, 273, 274, 277, 279, 284, 322, 323, 324, 325, 330, 513, 514, 50706]);
+  const BROWSER_JPEG_SOF = [0xC0, 0xC1, 0xC2]; // baseline / extended / progressive
+  const NO_PREVIEW_MSG = '這個 RAW 檔沒有瀏覽器可解碼的內嵌預覽圖。請先在 iPhone「照片」App 匯出為 JPEG / HEIC 後再轉檔。';
+
+  // 依位元組序建立讀取器
+  const byteReader = (le) => ({
+    u16: (b, o) => le ? (b[o] | (b[o + 1] << 8)) : ((b[o] << 8) | b[o + 1]),
+    u32: (b, o) => (le
+      ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24))
+      : ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3])) >>> 0
+  });
+
+  const exifOrientation = (b, start, end) => {
+    try {
+      const { u16, u32 } = byteReader(b[start] === 0x49);
+      const ifd = start + u32(b, start + 4);
+      if (ifd + 2 > end) return 0;
+      const n = u16(b, ifd);
+      for (let k = 0; k < n; k++) {
+        const p = ifd + 2 + k * 12;
+        if (p + 12 > end) break;
+        if (u16(b, p) === 274) {
+          const v = u16(b, p + 8);
+          return v >= 1 && v <= 8 ? v : 0;
+        }
+      }
+    } catch { /* 忽略損壞的 EXIF */ }
+    return 0;
+  };
 
   // 讀取 JPEG 標頭：編碼類型（SOF）、尺寸與 EXIF 方向
-  function inspectJpeg(b) {
+  const inspectJpeg = (b) => {
     if (b.length < 4 || b[0] !== 0xFF || b[1] !== 0xD8) return null;
-    var res = { sof: null, w: 0, h: 0, exifOrient: 0 };
-    var i = 2;
+    const res = { sof: null, w: 0, h: 0, exifOrient: 0 };
+    let i = 2;
     while (i + 4 <= b.length) {
       if (b[i] !== 0xFF) break;
-      var m = b[i + 1];
+      const m = b[i + 1];
       if (m === 0xFF) { i++; continue; }
       if (m === 0x01 || (m >= 0xD0 && m <= 0xD8)) { i += 2; continue; }
       if (m === 0xD9 || m === 0xDA) break;
-      var L = (b[i + 2] << 8) | b[i + 3];
+      const L = (b[i + 2] << 8) | b[i + 3];
       if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
         res.sof = m;
         if (i + 9 <= b.length) { res.h = (b[i + 5] << 8) | b[i + 6]; res.w = (b[i + 7] << 8) | b[i + 8]; }
@@ -685,204 +927,182 @@
       i += 2 + L;
     }
     return res;
-  }
+  };
 
-  function exifOrientation(b, start, end) {
-    try {
-      var le = b[start] === 0x49;
-      var u16 = function (o) { return le ? (b[o] | (b[o + 1] << 8)) : ((b[o] << 8) | b[o + 1]); };
-      var u32 = function (o) { return (le ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) : ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3])) >>> 0; };
-      var ifd = start + u32(start + 4);
-      if (ifd + 2 > end) return 0;
-      var n = u16(ifd);
-      for (var k = 0; k < n; k++) {
-        var p = ifd + 2 + k * 12;
-        if (p + 12 > end) break;
-        if (u16(p) === 274) { var v = u16(p + 8); return v >= 1 && v <= 8 ? v : 0; }
-      }
-    } catch (e) {}
-    return 0;
-  }
-
-  async function extractTiffPreview(file) {
-    var size = file.size;
-    async function read(off, len) {
+  const extractTiffPreview = async (file) => {
+    const size = file.size;
+    const read = async (off, len) => {
       if (!(off >= 0) || off >= size) throw new Error('offset out of range');
       return new Uint8Array(await readRange(file, off, Math.min(size, off + len)));
-    }
-    var head = await read(0, 8);
-    var le = head[0] === 0x49;
-    function u16(b, o) { return le ? (b[o] | (b[o + 1] << 8)) : ((b[o] << 8) | b[o + 1]); }
-    function u32(b, o) { return (le ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) : ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3])) >>> 0; }
+    };
+    const head = await read(0, 8);
+    const { u16, u32 } = byteReader(head[0] === 0x49);
 
-    async function readIFD(off) {
-      var nb = await read(off, 2);
-      var n = u16(nb, 0);
+    const readIFD = async (off) => {
+      const n = u16(await read(off, 2), 0);
       if (!n || n > 1000) throw new Error('bad IFD');
-      var eb = await read(off + 2, n * 12 + 4);
+      const eb = await read(off + 2, n * 12 + 4);
       if (eb.length < n * 12) throw new Error('truncated IFD');
-      var tags = {};
-      for (var i = 0; i < n; i++) {
-        var p = i * 12, tag = u16(eb, p);
-        if (!TIFF_WANT[tag]) continue;
-        var type = u16(eb, p + 2), count = u32(eb, p + 4), sz = TIFF_TYPE_SIZE[type];
+      const tags = {};
+      for (let i = 0; i < n; i++) {
+        const p = i * 12, tag = u16(eb, p);
+        if (!TIFF_WANT.has(tag)) continue;
+        const type = u16(eb, p + 2), sz = TIFF_TYPE_SIZE[type];
+        let count = u32(eb, p + 4);
         if (!sz || !count || sz > 4) continue;
         count = Math.min(count, 65536);
-        var total = sz * count, vb, vo = 0;
+        const total = sz * count;
+        let vb, vo = 0;
         if (total <= 4) { vb = eb; vo = p + 8; }
         else {
-          try { vb = await read(u32(eb, p + 8), total); } catch (e) { continue; }
+          try { vb = await read(u32(eb, p + 8), total); } catch { continue; }
           count = Math.min(count, Math.floor(vb.length / sz));
         }
-        var vals = [];
-        for (var j = 0; j < count; j++) {
-          var q = vo + j * sz;
-          vals.push(sz === 1 ? vb[q] : sz === 2 ? u16(vb, q) : u32(vb, q));
-        }
-        tags[tag] = vals;
+        tags[tag] = Array.from({ length: count }, (_, j) => {
+          const q = vo + j * sz;
+          return sz === 1 ? vb[q] : sz === 2 ? u16(vb, q) : u32(vb, q);
+        });
       }
-      return { tags: tags, next: eb.length >= n * 12 + 4 ? u32(eb, n * 12) : 0 };
-    }
+      return { tags, next: eb.length >= n * 12 + 4 ? u32(eb, n * 12) : 0 };
+    };
 
-    // 走訪 IFD 鏈與 SubIFD
-    var ifds = [], visited = {}, queue = [{ off: u32(head, 4), depth: 0 }];
+    // 走訪 IFD 鏈與 SubIFD（防循環、限深度與數量）
+    const ifds = [], visited = new Set(), queue = [{ off: u32(head, 4), depth: 0 }];
     while (queue.length && ifds.length < 64) {
-      var cur = queue.shift();
-      if (!cur.off || visited[cur.off] || cur.off >= size) continue;
-      visited[cur.off] = true;
-      var r;
-      try { r = await readIFD(cur.off); } catch (e) { continue; }
+      const cur = queue.shift();
+      if (!cur.off || visited.has(cur.off) || cur.off >= size) continue;
+      visited.add(cur.off);
+      let r;
+      try { r = await readIFD(cur.off); } catch { continue; }
       ifds.push(r.tags);
-      if (r.tags[330] && cur.depth < 3) {
-        for (var s = 0; s < r.tags[330].length; s++) queue.push({ off: r.tags[330][s], depth: cur.depth + 1 });
-      }
+      if (r.tags[330] && cur.depth < 3) r.tags[330].forEach((off) => queue.push({ off, depth: cur.depth + 1 }));
       if (r.next) queue.push({ off: r.next, depth: cur.depth });
     }
     if (!ifds.length) throw AppError('無法解析這個 RAW / TIFF 檔案的結構，檔案可能已損壞。', { fatal: true });
 
-    function first(t, k, dflt) { return t[k] && t[k].length ? t[k][0] : dflt; }
-    var dngOrient = first(ifds[0], 274, 1);
-    var rawW = 0, rawH = 0, cands = [], seen = {};
+    const first = (t, k, dflt) => t[k]?.length ? t[k][0] : dflt;
+    const dngOrient = first(ifds[0], 274, 1);
+    let rawW = 0, rawH = 0;
+    const cands = [], seen = new Set();
+    const add = (c) => {
+      const key = `${c.kind}:${c.off ?? c.offs[0]}`;
+      if (!seen.has(key)) { seen.add(key); cands.push(c); }
+    };
 
-    ifds.forEach(function (t) {
-      var comp = first(t, 259, 1), photo = first(t, 262, -1);
-      var w = first(t, 256, 0), h = first(t, 257, 0);
+    for (const t of ifds) {
+      const comp = first(t, 259, 1), photo = first(t, 262, -1);
+      const w = first(t, 256, 0), h = first(t, 257, 0);
       // 原始感光資料：只記錄尺寸
       if (photo === 32803 || photo === 34892) {
         if (w * h > rawW * rawH) { rawW = w; rawH = h; }
-        return;
+        continue;
       }
       // 只接受一般影像（RGB / YCbCr），略過深度圖、語意遮罩等
-      if (photo !== -1 && photo !== 2 && photo !== 6) return;
-      function add(c) { var key = c.kind + ':' + (c.off != null ? c.off : c.offs[0]); if (!seen[key]) { seen[key] = 1; cands.push(c); } }
+      if (photo !== -1 && photo !== 2 && photo !== 6) continue;
 
-      if (t[513] && t[514] && first(t, 514, 0) > 0) add({ kind: 'jpeg', off: t[513][0], len: t[514][0], w: w, h: h });
+      if (t[513] && t[514] && first(t, 514, 0) > 0) add({ kind: 'jpeg', off: t[513][0], len: t[514][0], w, h });
       if (comp === 6 || comp === 7 || comp === 52546) {
-        var k = comp === 52546 ? 'jxl' : 'jpeg';
-        if (t[273] && t[279] && t[273].length === 1) add({ kind: k, off: t[273][0], len: t[279][0], w: w, h: h });
-        else if (k === 'jpeg' && t[324] && t[325] && t[322] && t[323] && w && h) {
-          add({ kind: 'tiles', offs: t[324], lens: t[325], tw: t[322][0], th: t[323][0], w: w, h: h });
+        const kind = comp === 52546 ? 'jxl' : 'jpeg';
+        if (t[273] && t[279] && t[273].length === 1) add({ kind, off: t[273][0], len: t[279][0], w, h });
+        else if (kind === 'jpeg' && t[324] && t[325] && t[322] && t[323] && w && h) {
+          add({ kind: 'tiles', offs: t[324], lens: t[325], tw: t[322][0], th: t[323][0], w, h });
         }
       } else if (comp === 1 && photo !== 6 && first(t, 277, 1) === 3 && first(t, 284, 1) === 1 &&
-                 (!t[258] || t[258].every(function (v) { return v === 8; })) && t[273] && t[279] && w && h) {
-        add({ kind: 'rgb', offs: t[273], lens: t[279], w: w, h: h });
+                 (!t[258] || t[258].every((v) => v === 8)) && t[273] && t[279] && w && h) {
+        add({ kind: 'rgb', offs: t[273], lens: t[279], w, h });
       }
-    });
+    }
 
     // 驗證候選預覽：JPEG 必須是 baseline / progressive（略過無損 JPEG 等瀏覽器無法解碼的格式）
-    var good = [];
-    for (var ci = 0; ci < cands.length; ci++) {
-      var c = cands[ci];
+    const good = [];
+    for (const c of cands) {
       try {
         if (c.kind === 'jpeg' || c.kind === 'tiles') {
-          var off0 = c.kind === 'tiles' ? c.offs[0] : c.off;
-          var len0 = c.kind === 'tiles' ? c.lens[0] : c.len;
-          var info = inspectJpeg(await read(off0, Math.min(len0, 262144)));
-          if (!info || (info.sof !== null && [0xC0, 0xC1, 0xC2].indexOf(info.sof) < 0)) continue;
+          const off0 = c.kind === 'tiles' ? c.offs[0] : c.off;
+          const len0 = c.kind === 'tiles' ? c.lens[0] : c.len;
+          const info = inspectJpeg(await read(off0, Math.min(len0, 262144)));
+          if (!info || (info.sof !== null && !BROWSER_JPEG_SOF.includes(info.sof))) continue;
           if (c.kind === 'jpeg') {
             if (info.w && info.h) { c.w = info.w; c.h = info.h; }
             c.exifOrient = info.exifOrient;
           }
         } else if (c.kind === 'jxl') {
-          var jb = await read(c.off, 12);
-          var bare = jb[0] === 0xFF && jb[1] === 0x0A;
-          var boxed = jb[4] === 0x4A && jb[5] === 0x58 && jb[6] === 0x4C && jb[7] === 0x20;
+          const jb = await read(c.off, 12);
+          const bare = jb[0] === 0xFF && jb[1] === 0x0A;
+          const boxed = jb[4] === 0x4A && jb[5] === 0x58 && jb[6] === 0x4C && jb[7] === 0x20;
           if (!bare && !boxed) continue;
         } else if (c.kind === 'rgb') {
-          var tot = c.lens.reduce(function (a, v) { return a + v; }, 0);
-          if (tot < c.w * c.h * 3) continue;
+          if (c.lens.reduce((a, v) => a + v, 0) < c.w * c.h * 3) continue;
         }
         if (c.off != null && c.off + c.len > size) continue;
         good.push(c);
-      } catch (e) { /* 略過此候選 */ }
+      } catch { /* 略過此候選 */ }
     }
     // 解析度最高的優先；同尺寸時 JPEG 優先（JPEG XL 僅部分瀏覽器支援）
-    good.sort(function (a, b) {
-      var d = (b.w * b.h || b.len || 0) - (a.w * a.h || a.len || 0);
-      if (d) return d;
-      return (a.kind === 'jxl') - (b.kind === 'jxl');
-    });
+    good.sort((a, b) =>
+      ((b.w * b.h || b.len || 0) - (a.w * a.h || a.len || 0)) || ((a.kind === 'jxl') - (b.kind === 'jxl')));
 
-    for (var gi = 0; gi < good.length; gi++) {
-      var g = good[gi];
+    for (const g of good) {
       try {
-        var built = await buildTiffPreview(file, g, read);
+        const built = await buildTiffPreview(file, g, read);
         // 內嵌 JPEG 自帶 EXIF 方向時，瀏覽器已自動套用；否則套用 DNG 的方向標籤
-        var orient = (g.kind === 'jpeg' && g.exifOrient) ? 1 : dngOrient;
-        return { blob: built.blob, drawable: built.d, orient: orient, rawW: rawW, rawH: rawH };
+        const orient = (g.kind === 'jpeg' && g.exifOrient) ? 1 : dngOrient;
+        return { blob: built.blob, drawable: built.d, orient, rawW, rawH };
       } catch (e) {
         if (isMemoryError(e)) throw e;
       }
     }
     throw AppError(NO_PREVIEW_MSG, { fatal: true });
-  }
+  };
 
-  async function buildTiffPreview(file, c, read) {
+  const buildTiffPreview = async (file, c, read) => {
+    // 單一 JPEG / JPEG XL 串流：零拷貝切片
     if (c.kind === 'jpeg' || c.kind === 'jxl') {
-      var blob = file.slice(c.off, c.off + c.len, c.kind === 'jpeg' ? 'image/jpeg' : 'image/jxl');
-      return { blob: blob, d: await loadDrawable(blob) };
+      const blob = file.slice(c.off, c.off + c.len, c.kind === 'jpeg' ? 'image/jpeg' : 'image/jxl');
+      return { blob, d: await loadDrawable(blob) };
     }
-    var canvas = makeCanvas(c.w, c.h);
+    const canvas = makeCanvas(c.w, c.h);
     try {
-      var ctx = get2d(canvas);
+      const ctx = get2d(canvas);
       if (c.kind === 'tiles') {
-        var across = Math.ceil(c.w / c.tw);
-        for (var i = 0; i < c.offs.length; i++) {
-          var tb = file.slice(c.offs[i], c.offs[i] + c.lens[i], 'image/jpeg');
-          var td = await loadDrawable(tb);
+        const across = Math.ceil(c.w / c.tw);
+        for (let i = 0; i < c.offs.length; i++) {
+          const td = await loadDrawable(file.slice(c.offs[i], c.offs[i] + c.lens[i], 'image/jpeg'));
           try { ctx.drawImage(td.src, (i % across) * c.tw, Math.floor(i / across) * c.th); }
           finally { td.close(); }
         }
       } else { // 未壓縮 8-bit RGB
-        var img = ctx.createImageData(c.w, c.h), data = img.data, pix = 0, total = c.w * c.h;
-        for (var s = 0; s < c.offs.length && pix < total; s++) {
-          var bytes = await read(c.offs[s], c.lens[s]);
-          for (var j = 0; j + 2 < bytes.length && pix < total; j += 3, pix++) {
-            var o = pix * 4;
+        const img = ctx.createImageData(c.w, c.h), data = img.data, total = c.w * c.h;
+        let pix = 0;
+        for (let s = 0; s < c.offs.length && pix < total; s++) {
+          const bytes = await read(c.offs[s], c.lens[s]);
+          for (let j = 0; j + 2 < bytes.length && pix < total; j += 3, pix++) {
+            const o = pix * 4;
             data[o] = bytes[j]; data[o + 1] = bytes[j + 1]; data[o + 2] = bytes[j + 2]; data[o + 3] = 255;
           }
         }
         ctx.putImageData(img, 0, 0);
       }
-      var out = await encode(canvas, 'image/png');
-      return { blob: out, d: await loadDrawable(out) };
+      // 快取用 JPEG（0.95），drawable 直接由 canvas 建立，省去 PNG 編碼→解碼
+      const blob = await encode(canvas, 'image/jpeg', 0.95);
+      return { blob, d: await drawableFromCanvas(canvas, blob) };
     } finally { freeCanvas(canvas); }
-  }
+  };
 
   // 依 EXIF / TIFF 方向值（1–8）轉正影像
-  function applyOrientation(d, o) {
+  const ORIENT_MATRIX = {
+    2: (w, h) => [-1, 0, 0, 1, w, 0], 3: (w, h) => [-1, 0, 0, -1, w, h], 4: (w, h) => [1, 0, 0, -1, 0, h],
+    5: () => [0, 1, 1, 0, 0, 0], 6: (w, h) => [0, 1, -1, 0, h, 0], 7: (w, h) => [0, -1, -1, 0, h, w], 8: (w) => [0, -1, 1, 0, 0, w]
+  };
+  const applyOrientation = (d, o) => {
     if (!o || o === 1 || o > 8) return d;
-    var w = d.w, h = d.h, swap = o >= 5;
-    var cw = swap ? h : w, ch = swap ? w : h;
-    var c;
+    const { w, h } = d, swap = o >= 5;
+    const cw = swap ? h : w, ch = swap ? w : h;
+    let c;
     try {
       c = makeCanvas(cw, ch);
-      var ctx = get2d(c);
-      var m = {
-        2: [-1, 0, 0, 1, w, 0], 3: [-1, 0, 0, -1, w, h], 4: [1, 0, 0, -1, 0, h],
-        5: [0, 1, 1, 0, 0, 0], 6: [0, 1, -1, 0, h, 0], 7: [0, -1, -1, 0, h, w], 8: [0, -1, 1, 0, 0, w]
-      }[o];
-      ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      const ctx = get2d(c);
+      ctx.setTransform(...ORIENT_MATRIX[o](w, h));
       ctx.drawImage(d.src, 0, 0, w, h);
     } catch (e) {
       freeCanvas(c);
@@ -890,29 +1110,32 @@
       throw e;
     }
     d.close();
-    return { src: c, w: cw, h: ch, close: function () { freeCanvas(c); } };
-  }
+    return { src: c, w: cw, h: ch, close: () => freeCanvas(c) };
+  };
 
-  async function getRawDrawable(item, check) {
+  const getRawDrawable = async (item, check) => {
     if (item.rawPreview) return applyOrientation(await loadDrawable(item.rawPreview.blob), item.rawPreview.orient);
     if (item.nativeOk) return loadDrawable(item.file);
     // 一般 TIFF：先試瀏覽器原生解碼（Safari 支援）
     if (item.label === 'TIFF' && item.nativeOk !== false) {
-      try { var nd = await loadDrawable(item.file); item.nativeOk = true; return nd; }
-      catch (e) { item.nativeOk = false; }
+      try { const nd = await loadDrawable(item.file); item.nativeOk = true; return nd; }
+      catch { item.nativeOk = false; }
     }
     check();
     item.state = 'decoding';
     updateCard(item);
-    var res = await extractTiffPreview(item.file);
+    const res = await extractTiffPreview(item.file);
     item.rawPreview = { blob: res.blob, orient: res.orient, rawW: res.rawW, rawH: res.rawH };
     try { check(); } catch (e) { res.drawable.close(); throw e; }
     return applyOrientation(res.drawable, res.orient);
-  }
+  };
 
-  async function getDrawable(item, check) {
+  const getDrawable = async (item, check) => {
     if (item.raw) return getRawDrawable(item, check);
-    if (item.decodedBlob) return loadDrawable(item.decodedBlob);
+    if (item.decodedBlob) {
+      touchDecoded(item);
+      return loadDrawable(item.decodedBlob);
+    }
 
     if (!item.heic) {
       try { return await loadDrawable(item.file); }
@@ -922,60 +1145,60 @@
       }
     }
 
-    // HEIC / HEIF：先試瀏覽器原生解碼（Safari 17+ 支援），失敗再用 heic2any
+    // HEIC / HEIF：先試瀏覽器原生解碼（Safari 17+ 支援），失敗再用解碼鏈
     if (item.nativeOk !== false) {
       try {
-        var nd = await loadDrawable(item.file);
+        const nd = await loadDrawable(item.file);
         item.nativeOk = true;
         return nd;
-      } catch (e) { item.nativeOk = false; }
+      } catch { item.nativeOk = false; }
     }
 
     check();
     item.state = 'decoding';
     updateCard(item);
 
-    var blob = await decodeHeic(item);
-    item.decodedBlob = blob; // 快取解碼結果，之後調整設定不需重新解碼
+    const blob = await decodeHeic(item);
+    if (item.removed) throw CANCELLED;
+    cacheDecoded(item, blob); // 加入 LRU 快取，之後調整設定不需重新解碼
     check();
     return loadDrawable(blob);
-  }
+  };
 
   /* ------------------------------------------------------------------
    * Canvas 繪製與編碼
    * ------------------------------------------------------------------ */
-  function makeCanvas(w, h) {
-    var c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    return c;
-  }
-  function get2d(c) {
-    var ctx = null;
-    try { ctx = c.getContext('2d'); } catch (e) { ctx = null; }
+  const makeCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+
+  const get2d = (c) => {
+    let ctx = null;
+    try { ctx = c.getContext('2d'); } catch { ctx = null; }
     if (!ctx || c.width === 0 || c.height === 0) {
-      throw AppError('無法建立 ' + c.width + '×' + c.height + ' 的畫布', { memory: true });
+      throw AppError(`無法建立 ${c.width}×${c.height} 的畫布`, { memory: true });
     }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     return ctx;
-  }
-  function freeCanvas(c) { if (c) { c.width = 0; c.height = 0; } }
+  };
+
+  // 將寬高歸零可立即釋放畫布的點陣記憶體（iOS Safari 特別重要）
+  const freeCanvas = (c) => { if (c) { c.width = 0; c.height = 0; } };
 
   // 分段減半縮小，大幅縮圖時畫質更佳
-  function drawScaled(src, sw, sh, tw, th, fillWhite) {
-    var cur = src, cw = sw, ch = sh;
+  const drawScaled = (src, sw, sh, tw, th, fillWhite) => {
+    let cur = src, cw = sw, ch = sh;
     try {
       while (cw >= tw * 2 && ch >= th * 2) {
-        var nw = Math.max(tw, Math.round(cw / 2));
-        var nh = Math.max(th, Math.round(ch / 2));
+        const nw = Math.max(tw, Math.round(cw / 2));
+        const nh = Math.max(th, Math.round(ch / 2));
         if (nw * nh > LIMITS.maxPixels) break;
-        var tmp = makeCanvas(nw, nh);
+        const tmp = makeCanvas(nw, nh);
         get2d(tmp).drawImage(cur, 0, 0, cw, ch, 0, 0, nw, nh);
         if (cur !== src) freeCanvas(cur);
         cur = tmp; cw = nw; ch = nh;
       }
-      var out = makeCanvas(tw, th);
-      var ctx = get2d(out);
+      const out = makeCanvas(tw, th);
+      const ctx = get2d(out);
       if (fillWhite) {
         // JPG 不支援透明：先鋪滿白色，避免透明區變黑
         ctx.fillStyle = '#FFFFFF';
@@ -986,139 +1209,134 @@
     } finally {
       if (cur !== src) freeCanvas(cur);
     }
-  }
+  };
 
-  function encode(canvas, type, quality) {
-    return new Promise(function (resolve, reject) {
-      try {
-        canvas.toBlob(function (b) {
-          if (!b) { reject(AppError('圖片編碼失敗', { memory: true })); return; }
-          if (b.type && b.type !== type) {
-            reject(AppError('此瀏覽器不支援輸出 ' + type.replace('image/', '').toUpperCase() + ' 格式，請改選其他格式。'));
-            return;
-          }
-          resolve(b);
-        }, type, quality);
-      } catch (e) { reject(e); }
-    });
-  }
+  const encode = (canvas, type, quality) => new Promise((resolve, reject) => {
+    try {
+      canvas.toBlob((b) => {
+        if (!b) { reject(AppError('圖片編碼失敗', { memory: true })); return; }
+        if (b.type && b.type !== type) {
+          reject(AppError(`此瀏覽器不支援輸出 ${type.replace('image/', '').toUpperCase()} 格式，請改選其他格式。`));
+          return;
+        }
+        resolve(b);
+      }, type, quality);
+    } catch (e) { reject(e); }
+  });
 
-  function computeDims(w, h, s) {
-    var scale = 1;
+  const computeDims = (w, h, s) => {
+    let scale = 1;
     if (s.resize === '1920' || s.resize === '1280') {
-      var L = Number(s.resize), m = Math.max(w, h);
+      const L = Number(s.resize), m = Math.max(w, h);
       if (m > L) scale = L / m;
     } else if (s.resize === 'custom') {
-      var cw = Number(s.customWidth);
+      const cw = Number(s.customWidth);
       if (cw > 0 && w > cw) scale = cw / w;
     }
-    var tw = Math.max(1, Math.round(w * scale));
-    var th = Math.max(1, Math.round(h * scale));
-    var capped = false;
+    let tw = Math.max(1, Math.round(w * scale));
+    let th = Math.max(1, Math.round(h * scale));
+    let capped = false;
     if (tw * th > LIMITS.maxPixels) {
-      var f = Math.sqrt(LIMITS.maxPixels / (tw * th));
+      const f = Math.sqrt(LIMITS.maxPixels / (tw * th));
       tw = Math.max(1, Math.floor(tw * f)); th = Math.max(1, Math.floor(th * f));
       capped = true;
     }
     if (Math.max(tw, th) > LIMITS.maxSide) {
-      var f2 = LIMITS.maxSide / Math.max(tw, th);
-      tw = Math.max(1, Math.floor(tw * f2)); th = Math.max(1, Math.floor(th * f2));
+      const f = LIMITS.maxSide / Math.max(tw, th);
+      tw = Math.max(1, Math.floor(tw * f)); th = Math.max(1, Math.floor(th * f));
       capped = true;
     }
-    return { w: tw, h: th, capped: capped };
-  }
+    return { w: tw, h: th, capped };
+  };
 
-  function targetBytes(s) {
-    return Math.max(1024, Math.round(Number(s.targetValue) * (s.targetUnit === 'MB' ? 1048576 : 1024)));
-  }
+  const targetBytes = (s) => Math.max(1024, Math.round(Number(s.targetValue) * (s.targetUnit === 'MB' ? 1048576 : 1024)));
 
-  async function convert(d, s, check) {
-    var type = MIME[s.format];
-    var fill = s.format === 'jpg';
-    var base = computeDims(d.w, d.h, s);
+  const convert = async (d, s, check) => {
+    const type = MIME[s.format];
+    const fill = s.format === 'jpg';
+    const base = computeDims(d.w, d.h, s);
 
     if (s.mode === 'quality') {
-      var c = drawScaled(d.src, d.w, d.h, base.w, base.h, fill);
+      const c = drawScaled(d.src, d.w, d.h, base.w, base.h, fill);
       try {
-        var lossless = s.format === 'png';
-        var blob = await encode(c, type, lossless ? undefined : clamp(s.quality, 1, 100) / 100);
-        return { blob: blob, w: base.w, h: base.h, q: lossless ? null : s.quality, shrunk: false, capped: base.capped, mode: 'quality' };
+        const lossless = s.format === 'png';
+        const blob = await encode(c, type, lossless ? undefined : clamp(s.quality, 1, 100) / 100);
+        return { blob, w: base.w, h: base.h, q: lossless ? null : s.quality, shrunk: false, capped: base.capped, mode: 'quality' };
       } finally { freeCanvas(c); }
     }
     return encodeToTarget(d, base, s, type, fill, check);
-  }
+  };
 
-  // 目標大小模式：二分搜尋最高畫質；最低畫質仍超過時，等比例縮小解析度
-  async function encodeToTarget(d, base, s, type, fill, check) {
-    var target = targetBytes(s);
-    var lossy = s.format !== 'png';
-    var minQ = clamp(Math.round(s.minQuality) || 1, 1, 99);
-    var scale = 1;
+  // 目標大小模式：自 95% 起探測，二分搜尋最高畫質；最低畫質仍超過時，等比例縮小解析度
+  const encodeToTarget = async (d, base, s, type, fill, check) => {
+    const target = targetBytes(s);
+    const lossy = s.format !== 'png';
+    const minQ = clamp(Math.round(s.minQuality) || 1, 1, TARGET_TOP_Q - 5);
+    let scale = 1;
 
-    for (var attempt = 0; attempt < 20; attempt++) {
-      var w = Math.max(1, Math.round(base.w * scale));
-      var h = Math.max(1, Math.round(base.h * scale));
-      var c = drawScaled(d.src, d.w, d.h, w, h, fill);
-      var lastSize;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const w = Math.max(1, Math.round(base.w * scale));
+      const h = Math.max(1, Math.round(base.h * scale));
+      const meta = { w, h, shrunk: scale < 1, capped: base.capped, mode: 'target', target };
+      const c = drawScaled(d.src, d.w, d.h, w, h, fill);
+      let lastSize;
       try {
-        var meta = { w: w, h: h, shrunk: scale < 1, capped: base.capped, mode: 'target', target: target };
         if (lossy) {
-          var top = await encode(c, type, 1); check();
-          if (top.size <= target) return Object.assign({ blob: top, q: 100 }, meta);
+          const top = await encode(c, type, TARGET_TOP_Q / 100); check();
+          if (top.size <= target) return { blob: top, q: TARGET_TOP_Q, ...meta };
 
-          var bestB = await encode(c, type, minQ / 100); check();
-          if (bestB.size <= target) {
-            var lo = minQ, hi = 100, bestQ = minQ;
-            while (hi - lo > 1) {
-              var mid = (lo + hi) >> 1;
-              var bm = await encode(c, type, mid / 100); check();
-              if (bm.size <= target) { lo = mid; bestB = bm; bestQ = mid; } else { hi = mid; }
+          let best = await encode(c, type, minQ / 100); check();
+          if (best.size <= target) {
+            let lo = minQ, hi = TARGET_TOP_Q, bestQ = minQ;
+            while (hi - lo > 2) {
+              const mid = (lo + hi) >> 1;
+              const b = await encode(c, type, mid / 100); check();
+              if (b.size <= target) { lo = mid; best = b; bestQ = mid; } else { hi = mid; }
             }
-            return Object.assign({ blob: bestB, q: bestQ }, meta);
+            return { blob: best, q: bestQ, ...meta };
           }
-          lastSize = bestB.size;
+          lastSize = best.size;
         } else {
-          var pb = await encode(c, type); check();
-          if (pb.size <= target) return Object.assign({ blob: pb, q: null }, meta);
+          const pb = await encode(c, type); check();
+          if (pb.size <= target) return { blob: pb, q: null, ...meta };
           lastSize = pb.size;
         }
       } finally { freeCanvas(c); }
 
       // 依面積與檔案大小約略成正比的關係估算下一個縮放比例
-      var f = clamp(Math.sqrt(target / lastSize) * 0.97, 0.3, 0.95);
-      scale *= f;
+      scale *= clamp(Math.sqrt(target / lastSize) * 0.97, 0.3, 0.95);
       if (Math.round(base.w * scale) < 8 || Math.round(base.h * scale) < 8) break;
       await tick();
       check();
     }
-    throw AppError('無法壓縮至 ' + fmtBytes(target) + ' 以下（解析度已縮到極小仍超過），請調高檔案大小上限。');
-  }
+    throw AppError(`無法壓縮至 ${fmtBytes(target)} 以下（解析度已縮到極小仍超過），請調高檔案大小上限。`);
+  };
 
-  async function makeThumb(item, d) {
+  // 列表縮圖：JPEG 0.8；JPEG 無透明通道，故先鋪白底避免透明區變黑
+  const makeThumb = async (item, d) => {
     try {
-      var L = 240, k = Math.min(1, L / Math.max(d.w, d.h));
-      var tw = Math.max(1, Math.round(d.w * k)), th = Math.max(1, Math.round(d.h * k));
-      var c = drawScaled(d.src, d.w, d.h, tw, th, false);
+      const k = Math.min(1, 240 / Math.max(d.w, d.h));
+      const tw = Math.max(1, Math.round(d.w * k)), th = Math.max(1, Math.round(d.h * k));
+      const c = drawScaled(d.src, d.w, d.h, tw, th, true);
       try {
-        var b = await encode(c, 'image/png');
+        const b = await encode(c, 'image/jpeg', 0.8);
         if (!item.removed) item.thumbUrl = URL.createObjectURL(b);
       } finally { freeCanvas(c); }
-    } catch (e) { /* 縮圖失敗不影響轉檔 */ }
-  }
+    } catch { /* 縮圖失敗不影響轉檔 */ }
+  };
 
   /* ------------------------------------------------------------------
    * 處理佇列（一次處理一張，避免記憶體爆量）
    * ------------------------------------------------------------------ */
-  async function pump() {
+  const pump = async () => {
     if (state.running) return;
     state.running = true;
     updateSummary();
     try {
       while (!state.hold) {
-        var item = null;
-        for (var i = 0; i < state.items.length; i++) {
-          if (state.items[i].state === 'queued') { item = state.items[i]; break; }
-        }
+        // 優先處理 HEIC 快取仍在的項目，避免 LRU 在循序重算時連鎖失效（每張都重新解碼）
+        const item = state.items.find((it) => it.state === 'queued' && it.decodedBlob) ||
+                     state.items.find((it) => it.state === 'queued');
         if (!item) break;
         await processItem(item);
         await tick();
@@ -1127,17 +1345,19 @@
       state.running = false;
       updateSummary();
     }
-  }
+  };
 
-  async function processItem(item) {
-    var myGen = state.gen;
-    var s = Object.assign({}, state.settings);
-    function stale() { return item.removed || myGen !== state.gen; }
-    function check() { if (stale()) throw CANCELLED; }
-    var d = null;
+  const processItem = async (item) => {
+    const myGen = state.gen;
+    const s = { ...state.settings };
+    const stale = () => item.removed || myGen !== state.gen;
+    const check = () => { if (stale()) throw CANCELLED; };
+    let d = null;
 
     try {
-      item.state = ((item.heic && !item.decodedBlob && item.nativeOk === false) || (item.raw && !item.rawPreview && !item.nativeOk)) ? 'decoding' : 'processing';
+      const needsDecode = (item.heic && !item.decodedBlob && item.nativeOk === false) ||
+                          (item.raw && !item.rawPreview && !item.nativeOk);
+      item.state = needsDecode ? 'decoding' : 'processing';
       updateCard(item);
 
       d = await getDrawable(item, check);
@@ -1150,24 +1370,22 @@
       await tick();
       check();
 
-      var out = await convert(d, s, check);
+      const out = await convert(d, s, check);
       check();
 
-      if (item.result && item.result.url) URL.revokeObjectURL(item.result.url);
-      out.url = URL.createObjectURL(out.blob);
-      out.format = s.format;
-      item.result = out;
+      if (item.result?.url) URL.revokeObjectURL(item.result.url);
+      item.result = { ...out, url: URL.createObjectURL(out.blob), format: s.format };
       item.state = 'done';
       item.error = '';
     } catch (e) {
       if (e === CANCELLED || stale()) return;
-      if (window.console) console.error('[轉檔錯誤]', item.name, e);
+      console.error('[轉檔錯誤]', item.name, e);
       item.state = 'error';
       item.error = friendlyError(e);
-      if (e && e.fatal) item.fatal = true;
+      if (e?.fatal) item.fatal = true;
       if (item.result) { URL.revokeObjectURL(item.result.url); item.result = null; }
     } finally {
-      if (d) d.close();
+      d?.close();
       // 安全網：設定已變更但此項目狀態仍停在處理中 → 重新排入佇列
       if (!item.removed && myGen !== state.gen && !item.fatal &&
           (item.state === 'processing' || item.state === 'decoding')) {
@@ -1176,54 +1394,50 @@
       if (!item.removed) updateCard(item);
       updateSummary();
     }
-  }
+  };
 
-  var reprocTimer = null;
-  function scheduleReprocess(delay) {
+  let reprocTimer = null;
+  const scheduleReprocess = (delay = 0) => {
     state.gen++;
     state.hold = true;
-    state.items.forEach(function (it) {
+    for (const it of state.items) {
       if (!it.fatal && !it.removed) {
         it.state = 'queued';
         it.error = '';
         updateCard(it);
       }
-    });
+    }
     updateSummary();
     clearTimeout(reprocTimer);
-    reprocTimer = setTimeout(function () {
+    reprocTimer = setTimeout(() => {
       state.hold = false;
       pump();
-    }, delay || 0);
-  }
+    }, delay);
+  };
 
   /* ------------------------------------------------------------------
    * 檔案加入
    * ------------------------------------------------------------------ */
-  async function addFiles(fileList) {
-    var files = Array.prototype.slice.call(fileList || []).filter(Boolean);
+  const addFiles = async (fileList) => {
+    const files = [...(fileList || [])].filter(Boolean);
     if (!files.length) return 0;
 
-    for (var i = 0; i < files.length; i++) {
-      var f = files[i];
-      var item = {
-        id: nextId++, file: f, name: f.name || ('image_' + stamp()), size: f.size || 0,
+    for (const f of files) {
+      const item = {
+        id: nextId++, file: f, name: f.name || `image_${stamp()}`, size: f.size || 0,
         label: (getExt(f.name) || '?').toUpperCase(), heic: false, raw: false, rawPreview: null,
         state: 'queued', fatal: false, error: '', result: null,
         decodedBlob: null, nativeOk: undefined, thumbUrl: null,
-        srcW: 0, srcH: 0, outName: '', removed: false, el: null
+        srcW: 0, srcH: 0, outName: '', removed: false, el: null, refs: null
       };
       if (!f.size) {
-        item.state = 'error'; item.fatal = true;
-        item.error = '無法讀取：這可能是資料夾或空白（0 位元組）的檔案。';
+        Object.assign(item, { state: 'error', fatal: true, error: '無法讀取：這可能是資料夾或空白（0 位元組）的檔案。' });
       } else if (f.size > MAX_FILE_BYTES) {
-        item.state = 'error'; item.fatal = true;
-        item.error = '檔案過大（超過 ' + fmtBytes(MAX_FILE_BYTES) + '），瀏覽器可能無法處理。';
+        Object.assign(item, { state: 'error', fatal: true, error: `檔案過大（超過 ${fmtBytes(MAX_FILE_BYTES)}），瀏覽器可能無法處理。` });
       } else {
-        var info = await sniff(f);
+        const info = await sniff(f);
         if (!info) {
-          item.state = 'error'; item.fatal = true;
-          item.error = '不支援的檔案格式。支援：HEIC、HEIF、JPG、JPEG、PNG、WebP、BMP、DNG。';
+          Object.assign(item, { state: 'error', fatal: true, error: '不支援的檔案格式。支援：HEIC、HEIF、JPG、JPEG、PNG、WebP、BMP、DNG。' });
         } else {
           item.label = info.label;
           item.heic = !!info.heic;
@@ -1238,212 +1452,221 @@
     if (state.items.length > 60) toast('照片數量較多，處理時間與記憶體用量會增加，請耐心等候。', 'warn');
     pump();
     return files.length;
-  }
+  };
 
-  // 產生輸出檔名（JPG 一律大寫 .JPG），並處理同名衝突
-  function assignOutputNames() {
-    var used = {};
-    var ext = EXT[state.settings.format];
-    state.items.forEach(function (it) {
-      var base = sanitizeName(stripExt(it.name));
-      var name = base + ext, k = 2;
-      while (used[name.toLowerCase()]) { name = base + '_' + (k++) + ext; }
-      used[name.toLowerCase()] = true;
-      it.outName = name;
-    });
-    state.items.forEach(updateCard);
-  }
+  // 產生輸出檔名（JPG 一律大寫 .JPG）並處理同名衝突；只重繪檔名有變的卡片
+  const assignOutputNames = () => {
+    const used = new Set();
+    const ext = EXT[state.settings.format];
+    for (const it of state.items) {
+      const base = sanitizeName(stripExt(it.name));
+      let name = base + ext, k = 2;
+      while (used.has(name.toLowerCase())) name = `${base}_${k++}${ext}`;
+      used.add(name.toLowerCase());
+      if (it.outName !== name) {
+        it.outName = name;
+        updateCard(it);
+      }
+    }
+  };
 
-  function removeItem(item) {
+  const removeItem = (item) => {
     item.removed = true;
-    if (item.result && item.result.url) URL.revokeObjectURL(item.result.url);
+    if (item.result?.url) URL.revokeObjectURL(item.result.url);
     if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
-    item.result = null; item.decodedBlob = null; item.rawPreview = null; item.file = null;
-    if (item.el) item.el.remove();
-    var idx = state.items.indexOf(item);
+    dropDecoded(item);
+    item.result = null; item.rawPreview = null; item.file = null;
+    item.el?.remove();
+    item.el = item.refs = null;
+    const idx = state.items.indexOf(item);
     if (idx >= 0) state.items.splice(idx, 1);
-  }
+  };
 
   /* ------------------------------------------------------------------
    * 卡片 UI
    * ------------------------------------------------------------------ */
-  var STATUS = {
-    queued: ['等待中', 'bg-slate-100 text-slate-600', false],
-    decoding: ['HEIC 解碼中…', 'bg-amber-100 text-amber-800', true],
-    processing: ['轉換中…', 'bg-sky-100 text-sky-800', true],
-    done: ['完成', 'bg-emerald-100 text-emerald-800', false],
-    error: ['錯誤', 'bg-rose-100 text-rose-700', false]
+  const STATUS = {
+    queued: { label: '等待中', cls: 'st-queued' },
+    decoding: { label: 'HEIC 解碼中…', cls: 'st-decoding', spin: true },
+    processing: { label: '轉換中…', cls: 'st-processing', spin: true },
+    done: { label: '完成', cls: 'st-done' },
+    error: { label: '錯誤', cls: 'st-error' }
   };
 
-  function createCard(item) {
-    var c = document.createElement('article');
-    c.className = 'card-in bg-white rounded-2xl border border-slate-200 shadow-sm p-3 flex gap-3';
+  const CARD_HTML = `
+    <button type="button" data-act="preview" class="thumb checker" aria-label="預覽">
+      <img alt="" hidden>
+      <span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
+    </button>
+    <div class="card-body">
+      <div class="card-top">
+        <p class="name truncate sm"></p>
+        <button type="button" data-act="remove" class="rm" aria-label="移除">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="meta xs">
+        <span class="fmt"></span>
+        <span class="dims c500 tnum"></span>
+        <span class="status"></span>
+      </div>
+      <p class="sizes sm tnum"></p>
+      <p class="detail xs c500"></p>
+      <p class="err xs relaxed" hidden></p>
+      <div class="actions">
+        <button type="button" data-act="download" class="dl xs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span class="dlname truncate"></span>
+        </button>
+        <button type="button" data-act="retry" class="retry xs" hidden>重試</button>
+      </div>
+    </div>`;
+
+  const createCard = (item) => {
+    const c = document.createElement('article');
+    c.className = 'card panel-card';
     c.dataset.id = item.id;
-    c.innerHTML =
-      '<button type="button" data-act="preview" class="thumb checker relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden ring-1 ring-slate-200 grid place-items-center" aria-label="預覽">' +
-        '<img alt="" class="w-full h-full object-cover" hidden>' +
-        '<span class="ph text-slate-300"><svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>' +
-      '</button>' +
-      '<div class="min-w-0 flex-1 flex flex-col">' +
-        '<div class="flex items-start gap-2">' +
-          '<p class="name flex-1 min-w-0 truncate text-sm font-semibold text-slate-900"></p>' +
-          '<button type="button" data-act="remove" class="shrink-0 -mt-1 -mr-1 w-7 h-7 rounded-full grid place-items-center text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="移除">' +
-            '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
-          '</button>' +
-        '</div>' +
-        '<div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">' +
-          '<span class="fmt px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono font-semibold"></span>' +
-          '<span class="dims text-slate-500 tabular-nums"></span>' +
-          '<span class="status inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-medium"></span>' +
-        '</div>' +
-        '<p class="sizes mt-1.5 text-sm text-slate-700 tabular-nums"></p>' +
-        '<p class="detail text-xs text-slate-500 mt-0.5"></p>' +
-        '<p class="err text-xs text-rose-600 mt-1 leading-relaxed" hidden></p>' +
-        '<div class="mt-auto pt-2 flex gap-2">' +
-          '<button type="button" data-act="download" class="dl flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed">' +
-            '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>' +
-            '<span class="dlname truncate"></span>' +
-          '</button>' +
-          '<button type="button" data-act="retry" class="retry px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50" hidden>重試</button>' +
-        '</div>' +
-      '</div>';
+    c.innerHTML = CARD_HTML;
+    const q = (s) => c.querySelector(s);
+    // 快取所有動態子節點，updateCard 不再重複 querySelector
+    item.refs = {
+      name: q('.name'), fmt: q('.fmt'), dims: q('.dims'), status: q('.status'),
+      img: q('.thumb img'), ph: q('.ph'), sizes: q('.sizes'), detail: q('.detail'),
+      err: q('.err'), dl: q('.dl'), dlname: q('.dlname'), retry: q('.retry')
+    };
     item.el = c;
     el.list.appendChild(c);
     updateCard(item);
-  }
+  };
 
-  function updateCard(item) {
-    var c = item.el;
-    if (!c || item.removed) return;
-    var q = function (s) { return c.querySelector(s); };
+  const updateCard = (item) => {
+    const r = item.refs;
+    if (!r || item.removed) return;
 
-    var nameEl = q('.name');
-    nameEl.textContent = item.name;
-    nameEl.title = item.name;
-    q('.fmt').textContent = item.label;
-    var rp = item.rawPreview;
-    q('.dims').textContent = !item.srcW ? '' :
-      (rp && rp.rawW ? 'RAW ' + rp.rawW + ' × ' + rp.rawH + ' · 預覽 ' : (rp ? '預覽 ' : '')) + item.srcW + ' × ' + item.srcH;
+    r.name.textContent = item.name;
+    r.name.title = item.name;
+    r.fmt.textContent = item.label;
+    const rp = item.rawPreview;
+    r.dims.textContent = !item.srcW ? '' :
+      `${rp?.rawW ? `RAW ${rp.rawW} × ${rp.rawH} · 預覽 ` : (rp ? '預覽 ' : '')}${item.srcW} × ${item.srcH}`;
 
-    var st = STATUS[item.state] || STATUS.queued;
-    var stEl = q('.status');
-    stEl.className = 'status inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-medium ' + st[1];
-    var stLabel = item.state === 'decoding' ? (item.raw ? 'RAW 預覽擷取中…' : 'HEIC 解碼中…') : st[0];
-    stEl.innerHTML = (st[2] ? '<span class="inline-block w-3 h-3 border-2 border-current border-r-transparent rounded-full animate-spin"></span>' : '') + escapeHtml(stLabel);
-
-    var img = q('.thumb img');
-    if (item.thumbUrl && img.getAttribute('src') !== item.thumbUrl) {
-      img.src = item.thumbUrl;
-      img.hidden = false;
-      q('.ph').hidden = true;
+    const st = STATUS[item.state] || STATUS.queued;
+    const stLabel = item.state === 'decoding' ? (item.raw ? 'RAW 預覽擷取中…' : 'HEIC 解碼中…') : st.label;
+    const stKey = `${item.state}|${stLabel}`;
+    if (item._stKey !== stKey) { // 狀態未變時不重建 spinner 節點
+      item._stKey = stKey;
+      r.status.className = `status ${st.cls}`;
+      r.status.innerHTML = (st.spin ? '<span class="spin"></span>' : '') + escapeHtml(stLabel);
     }
 
-    var sizes = q('.sizes'), detail = q('.detail');
-    var orig = '原始 ' + fmtBytes(item.size);
+    if (item.thumbUrl && r.img.getAttribute('src') !== item.thumbUrl) {
+      r.img.src = item.thumbUrl;
+      r.img.hidden = false;
+      r.ph.hidden = true;
+    }
+
+    const orig = `原始 ${fmtBytes(item.size)}`;
     if (item.state === 'done' && item.result) {
-      var r = item.result, ch = changeText(item.size, r.blob.size);
-      sizes.innerHTML = escapeHtml(orig) + ' → 轉檔後 <b class="text-slate-900">' + fmtBytes(r.blob.size) + '</b>，<span class="font-medium ' + ch.cls + '">' + ch.text + '</span>';
-      var parts = ['輸出 ' + r.w + ' × ' + r.h, FMT_LABEL[r.format]];
-      if (r.q == null) parts.push('無損');
-      else parts.push('畫質 ' + r.q + '%');
-      if (r.mode === 'target') parts.push('上限 ' + fmtBytes(r.target));
-      if (r.shrunk) parts.push('已自動縮小解析度以符合大小上限');
-      if (r.capped) parts.push('因瀏覽器畫布限制已縮小');
-      if (item.raw && item.rawPreview) parts.push('來源：RAW 內嵌預覽');
-      detail.textContent = parts.join(' · ');
+      const res = item.result, ch = changeText(item.size, res.blob.size);
+      r.sizes.innerHTML = `${escapeHtml(orig)} → 轉檔後 <b>${fmtBytes(res.blob.size)}</b>，<span class="chg ${ch.cls}">${ch.text}</span>`;
+      const parts = [
+        `輸出 ${res.w} × ${res.h}`, FMT_LABEL[res.format],
+        res.q == null ? '無損' : `畫質 ${res.q}%`,
+        res.mode === 'target' && `上限 ${fmtBytes(res.target)}`,
+        res.shrunk && '已自動縮小解析度以符合大小上限',
+        res.capped && '因瀏覽器畫布限制已縮小',
+        item.raw && rp && '來源：RAW 內嵌預覽'
+      ];
+      r.detail.textContent = parts.filter(Boolean).join(' · ');
     } else if (item.state === 'error') {
-      sizes.textContent = orig;
-      detail.textContent = '';
+      r.sizes.textContent = orig;
+      r.detail.textContent = '';
     } else {
-      sizes.innerHTML = escapeHtml(orig) + ' → <span class="text-slate-400">計算中…</span>';
-      detail.textContent = '';
+      r.sizes.innerHTML = `${escapeHtml(orig)} → <span class="c400">計算中…</span>`;
+      r.detail.textContent = '';
     }
 
-    var err = q('.err');
-    err.hidden = !(item.state === 'error' && item.error);
-    err.textContent = item.error || '';
+    r.err.hidden = !(item.state === 'error' && item.error);
+    r.err.textContent = item.error || '';
 
-    var dl = q('.dl');
-    dl.disabled = !(item.state === 'done' && item.result);
-    dl.hidden = item.state === 'error';
-    dl.title = item.outName ? '下載 ' + item.outName : '下載';
-    q('.dlname').textContent = item.outName ? '下載 ' + item.outName : '下載';
-    q('.retry').hidden = item.state !== 'error';
-  }
+    const dlLabel = item.outName ? `下載 ${item.outName}` : '下載';
+    r.dl.disabled = !(item.state === 'done' && item.result);
+    r.dl.hidden = item.state === 'error';
+    r.dl.title = dlLabel;
+    r.dlname.textContent = dlLabel;
+    r.retry.hidden = item.state !== 'error';
+  };
 
-  function updateSummary() {
-    var items = state.items;
-    var total = items.length, done = 0, errs = 0, o = 0, n = 0;
-    items.forEach(function (it) {
+  const updateSummary = () => {
+    let done = 0, errs = 0, o = 0, n = 0;
+    for (const it of state.items) {
       if (it.state === 'done' && it.result) { done++; o += it.size; n += it.result.blob.size; }
       else if (it.state === 'error') errs++;
-    });
-    var pending = total - done - errs;
+    }
+    const total = state.items.length;
+    const pending = total - done - errs;
     el.toolbar.hidden = total === 0;
 
-    var txt = '共 ' + total + ' 張 · 完成 ' + done;
-    if (pending) txt += ' · 處理中 ' + pending;
-    if (errs) txt += ' · 錯誤 ' + errs;
-    el.sumCount.textContent = txt;
+    el.sumCount.textContent = `共 ${total} 張 · 完成 ${done}${pending ? ` · 處理中 ${pending}` : ''}${errs ? ` · 錯誤 ${errs}` : ''}`;
 
     if (done) {
-      var ch = changeText(o, n);
-      el.sumSize.innerHTML = '原始 ' + fmtBytes(o) + ' → 轉檔後 <b class="text-slate-900">' + fmtBytes(n) + '</b>，<span class="font-medium ' + ch.cls + '">' + ch.text + '</span>';
+      const ch = changeText(o, n);
+      el.sumSize.innerHTML = `原始 ${fmtBytes(o)} → 轉檔後 <b class="c900">${fmtBytes(n)}</b>，<span class="chg ${ch.cls}">${ch.text}</span>`;
     } else {
       el.sumSize.textContent = pending ? '正在計算轉檔後大小…' : '尚無可下載的照片';
     }
-    el.progressBar.style.width = (total ? ((done + errs) / total) * 100 : 0) + '%';
+    el.progressBar.style.width = `${total ? ((done + errs) / total) * 100 : 0}%`;
 
     if (!state.zipping) {
       el.zipBtn.textContent = '全部打包下載 (.ZIP)';
       el.zipBtn.disabled = done === 0 || pending > 0;
       el.zipBtn.title = pending > 0 ? '請等待所有照片處理完成' : (done === 0 ? '尚無完成的照片' : '');
     }
-  }
+  };
 
   /* ------------------------------------------------------------------
    * ZIP 打包
    * ------------------------------------------------------------------ */
-  async function downloadZip() {
-    var done = state.items.filter(function (it) { return it.state === 'done' && it.result; });
+  const downloadZip = async () => {
+    const done = state.items.filter((it) => it.state === 'done' && it.result);
     if (!done.length || state.zipping) return;
-    var errs = state.items.filter(function (it) { return it.state === 'error'; }).length;
+    const errs = state.items.filter((it) => it.state === 'error').length;
     state.zipping = true;
     el.zipBtn.disabled = true;
     el.zipBtn.textContent = '載入打包元件…';
     try {
-      var JSZipLib = await loadLib('jszip');
-      var zip = new JSZipLib();
-      done.forEach(function (it) { zip.file(it.outName, it.result.blob, { binary: true }); });
+      const JSZipLib = await loadLib('jszip');
+      const zip = new JSZipLib();
+      for (const it of done) zip.file(it.outName, it.result.blob, { binary: true });
       el.zipBtn.textContent = '打包中 0%';
       // 圖片本身已壓縮，使用 STORE 不再二次壓縮以加快速度
-      var blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true }, function (meta) {
-        el.zipBtn.textContent = '打包中 ' + Math.floor(meta.percent) + '%';
+      const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true }, (meta) => {
+        el.zipBtn.textContent = `打包中 ${Math.floor(meta.percent)}%`;
       });
-      downloadBlob(blob, 'converted_photos_' + stamp() + '.zip');
-      toast('已打包 ' + done.length + ' 張照片（' + fmtBytes(blob.size) + '）' + (errs ? '，已略過 ' + errs + ' 張錯誤的檔案' : ''), 'success');
+      downloadBlob(blob, `converted_photos_${stamp()}.zip`);
+      toast(`已打包 ${done.length} 張照片（${fmtBytes(blob.size)}）${errs ? `，已略過 ${errs} 張錯誤的檔案` : ''}`, 'success');
     } catch (e) {
-      if (window.console) console.error(e);
+      console.error(e);
       toast(isMemoryError(e) ? '打包時記憶體不足，請減少照片數量，或改為逐張下載。' : friendlyError(e), 'error');
     } finally {
       state.zipping = false;
       updateSummary();
     }
-  }
+  };
 
   /* ------------------------------------------------------------------
    * 預覽視窗
    * ------------------------------------------------------------------ */
-  var modalItem = null;
-  function openPreview(item) {
-    var url = (item.result && item.result.url) || item.thumbUrl;
+  let modalItem = null;
+  const openPreview = (item) => {
+    const url = item.result?.url || item.thumbUrl;
     if (!url) { toast('照片尚在處理中，請稍候。'); return; }
     modalItem = item;
     el.modalTitle.textContent = item.result ? item.outName : item.name;
     el.modalImg.src = url;
     if (item.result) {
-      var ch = changeText(item.size, item.result.blob.size);
-      el.modalInfo.textContent = item.result.w + ' × ' + item.result.h + ' · 原始 ' + fmtBytes(item.size) + ' → ' + fmtBytes(item.result.blob.size) + '，' + ch.text;
+      const ch = changeText(item.size, item.result.blob.size);
+      el.modalInfo.textContent = `${item.result.w} × ${item.result.h} · 原始 ${fmtBytes(item.size)} → ${fmtBytes(item.result.blob.size)}，${ch.text}`;
     } else {
       el.modalInfo.textContent = '縮圖預覽（尚未完成轉檔）';
     }
@@ -1451,47 +1674,25 @@
     el.modal.hidden = false;
     document.body.style.overflow = 'hidden';
     el.modalClose.focus();
-  }
-  function closePreview() {
+  };
+  const closePreview = () => {
     el.modal.hidden = true;
     el.modalImg.removeAttribute('src');
     document.body.style.overflow = '';
     modalItem = null;
-  }
+  };
 
   /* ------------------------------------------------------------------
    * 設定
    * ------------------------------------------------------------------ */
-  function loadSettings() {
-    var s = Object.assign({}, DEFAULTS);
-    try {
-      var raw = localStorage.getItem(SETTINGS_KEY);
-      if (raw) {
-        var v = JSON.parse(raw);
-        if (MIME[v.format]) s.format = v.format;
-        if (v.mode === 'quality' || v.mode === 'target') s.mode = v.mode;
-        if (v.quality >= 1 && v.quality <= 100) s.quality = Math.round(v.quality);
-        if (v.targetValue > 0) s.targetValue = Number(v.targetValue);
-        if (v.targetUnit === 'KB' || v.targetUnit === 'MB') s.targetUnit = v.targetUnit;
-        if (v.minQuality >= 1 && v.minQuality <= 90) s.minQuality = Math.round(v.minQuality);
-        if (['original', '1920', '1280', 'custom'].indexOf(v.resize) >= 0) s.resize = v.resize;
-        if (v.customWidth >= 16 && v.customWidth <= 16384) s.customWidth = Math.round(v.customWidth);
-      }
-    } catch (e) { /* 無痕模式等情況忽略 */ }
-    return s;
-  }
-  function saveSettings() {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch (e) {}
-  }
-
-  function setChecked(group, value) {
-    Array.prototype.forEach.call(group.querySelectorAll('[data-value]'), function (b) {
+  const setChecked = (group, value) => {
+    for (const b of group.querySelectorAll('[data-value]')) {
       b.setAttribute('aria-checked', String(b.dataset.value === value));
-    });
-  }
+    }
+  };
 
-  function syncUI() {
-    var s = state.settings;
+  const syncUI = () => {
+    const s = state.settings;
     setChecked(el.fmtGroup, s.format);
     setChecked(el.modeGroup, s.mode);
     setChecked(el.resizeGroup, s.resize);
@@ -1502,7 +1703,6 @@
     el.quality.value = s.quality;
     el.qualityOut.textContent = s.quality;
     el.quality.disabled = s.format === 'png';
-    el.quality.style.opacity = s.format === 'png' ? '.4' : '';
     el.qualityNote.hidden = s.format !== 'png';
     el.targetNote.hidden = s.format !== 'png';
 
@@ -1513,43 +1713,66 @@
 
     el.customWrap.hidden = s.resize !== 'custom';
     if (document.activeElement !== el.customWidth) el.customWidth.value = s.customWidth;
-  }
+  };
 
-  function changeSetting(patch, delay) {
-    var formatChanged = patch.format && patch.format !== state.settings.format;
-    Object.assign(state.settings, patch);
+  const changeSetting = (patch, delay = 60) => {
+    const formatChanged = patch.format && patch.format !== state.settings.format;
+    state.settings = { ...state.settings, ...patch };
     saveSettings();
     syncUI();
     if (formatChanged) assignOutputNames();
-    if (state.items.length) scheduleReprocess(delay == null ? 60 : delay);
-  }
+    if (state.items.length) scheduleReprocess(delay);
+  };
 
-  function bindRadio(group, key) {
-    group.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-value]');
+  const bindRadio = (group, key) => {
+    group.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-value]');
       if (!b || b.disabled || state.settings[key] === b.dataset.value) return;
-      var p = {}; p[key] = b.dataset.value;
-      changeSetting(p);
+      changeSetting({ [key]: b.dataset.value });
     });
-  }
+  };
+
+  // 數值輸入：即時驗證 + 防抖套用，失焦時還原無效值
+  const bindNumberInput = (input, errEl, parse, valid, key) => {
+    let timer;
+    const setInvalid = (bad) => {
+      errEl.hidden = !bad;
+      input.classList.toggle('invalid', bad);
+    };
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      const v = parse(input.value);
+      const ok = valid(v);
+      setInvalid(!ok);
+      if (ok) timer = setTimeout(() => changeSetting({ [key]: v }, 0), 500);
+    });
+    input.addEventListener('blur', () => {
+      if (!valid(parse(input.value))) {
+        input.value = state.settings[key];
+        setInvalid(false);
+      }
+    });
+    return setInvalid;
+  };
 
   /* ------------------------------------------------------------------
    * 事件綁定
    * ------------------------------------------------------------------ */
-  function init() {
+  const init = () => {
     // 相容性檢查
-    var missing = [];
-    if (!window.Blob || !window.URL || !URL.createObjectURL) missing.push('Blob / URL');
-    if (!HTMLCanvasElement.prototype.toBlob) missing.push('Canvas.toBlob');
-    if (!window.Promise) missing.push('Promise');
+    const missing = [
+      !(window.Blob && window.URL && URL.createObjectURL) && 'Blob / URL',
+      !HTMLCanvasElement.prototype.toBlob && 'Canvas.toBlob',
+      !window.Promise && 'Promise'
+    ].filter(Boolean);
     if (missing.length) {
       el.compatBanner.hidden = false;
-      el.compatBanner.textContent = '您的瀏覽器版本過舊（缺少 ' + missing.join('、') + '），可能無法正常轉檔。請更新至最新版 Chrome、Edge、Safari 或 Firefox。';
+      el.compatBanner.textContent = `您的瀏覽器版本過舊（缺少 ${missing.join('、')}），可能無法正常轉檔。請更新至最新版 Chrome、Edge、Safari 或 Firefox。`;
     }
 
     // WebP 編碼支援檢查
     if (!webpSupported) {
-      var wb = el.fmtGroup.querySelector('[data-value="webp"]');
+      const wb = el.fmtGroup.querySelector('[data-value="webp"]');
       wb.disabled = true;
       wb.title = '此瀏覽器不支援輸出 WebP（例如部分 Safari 版本）';
       if (state.settings.format === 'webp') state.settings.format = 'jpg';
@@ -1563,97 +1786,62 @@
     bindRadio(el.modeGroup, 'mode');
     bindRadio(el.resizeGroup, 'resize');
 
-    el.quality.addEventListener('input', function () {
+    el.quality.addEventListener('input', () => {
       el.qualityOut.textContent = el.quality.value;
       changeSetting({ quality: Number(el.quality.value) }, 300);
     });
-    el.minQuality.addEventListener('input', function () {
+    el.minQuality.addEventListener('input', () => {
       el.minQOut.textContent = el.minQuality.value;
       changeSetting({ minQuality: Number(el.minQuality.value) }, 400);
     });
 
-    var tvTimer;
-    el.targetValue.addEventListener('input', function () {
-      clearTimeout(tvTimer);
-      var v = parseFloat(el.targetValue.value);
-      var ok = isFinite(v) && v > 0;
-      el.targetError.hidden = ok;
-      el.targetValue.classList.toggle('border-rose-400', !ok);
-      if (!ok) return;
-      tvTimer = setTimeout(function () { changeSetting({ targetValue: v }, 0); }, 500);
-    });
-    el.targetValue.addEventListener('blur', function () {
-      if (!(parseFloat(el.targetValue.value) > 0)) {
-        el.targetValue.value = state.settings.targetValue;
-        el.targetError.hidden = true;
-        el.targetValue.classList.remove('border-rose-400');
-      }
-    });
-    el.targetUnit.addEventListener('change', function () { changeSetting({ targetUnit: el.targetUnit.value }); });
-    el.targetPresets.addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-v]');
+    const setTargetInvalid = bindNumberInput(el.targetValue, el.targetError,
+      parseFloat, (v) => isFinite(v) && v > 0, 'targetValue');
+    bindNumberInput(el.customWidth, el.customError,
+      (s) => parseInt(s, 10), (v) => isFinite(v) && v >= 16 && v <= 16384, 'customWidth');
+
+    el.targetUnit.addEventListener('change', () => changeSetting({ targetUnit: el.targetUnit.value }));
+    el.targetPresets.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-v]');
       if (!b) return;
-      el.targetError.hidden = true;
-      el.targetValue.classList.remove('border-rose-400');
+      setTargetInvalid(false);
       el.targetValue.value = b.dataset.v;
       changeSetting({ targetValue: Number(b.dataset.v), targetUnit: b.dataset.u });
     });
 
-    var cwTimer;
-    el.customWidth.addEventListener('input', function () {
-      clearTimeout(cwTimer);
-      var v = parseInt(el.customWidth.value, 10);
-      var ok = isFinite(v) && v >= 16 && v <= 16384;
-      el.customError.hidden = ok;
-      el.customWidth.classList.toggle('border-rose-400', !ok);
-      if (!ok) return;
-      cwTimer = setTimeout(function () { changeSetting({ customWidth: v }, 0); }, 500);
-    });
-    el.customWidth.addEventListener('blur', function () {
-      var v = parseInt(el.customWidth.value, 10);
-      if (!(v >= 16 && v <= 16384)) {
-        el.customWidth.value = state.settings.customWidth;
-        el.customError.hidden = true;
-        el.customWidth.classList.remove('border-rose-400');
-      }
-    });
-
     // 選擇檔案
-    function openPicker() { el.fileInput.click(); }
+    const openPicker = () => el.fileInput.click();
     el.dropZone.addEventListener('click', openPicker);
-    el.dropZone.addEventListener('keydown', function (e) {
+    el.dropZone.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); }
     });
     el.addMoreBtn.addEventListener('click', openPicker);
-    el.fileInput.addEventListener('change', function () {
-      var files = Array.prototype.slice.call(el.fileInput.files || []);
+    el.fileInput.addEventListener('change', () => {
+      const files = [...(el.fileInput.files || [])];
       el.fileInput.value = '';
       addFiles(files);
     });
 
     // 拖曳
-    var dragDepth = 0;
-    function hasFiles(e) {
-      var t = e.dataTransfer && e.dataTransfer.types;
-      return !!t && Array.prototype.indexOf.call(t, 'Files') >= 0;
-    }
-    document.addEventListener('dragenter', function (e) {
+    let dragDepth = 0;
+    const hasFiles = (e) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+    document.addEventListener('dragenter', (e) => {
       if (!hasFiles(e)) return;
       e.preventDefault();
       dragDepth++;
       el.dragOverlay.hidden = false;
     });
-    document.addEventListener('dragover', function (e) {
+    document.addEventListener('dragover', (e) => {
       if (!hasFiles(e)) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = 'copy';
     });
-    document.addEventListener('dragleave', function (e) {
+    document.addEventListener('dragleave', (e) => {
       if (!hasFiles(e)) return;
       dragDepth = Math.max(0, dragDepth - 1);
       if (!dragDepth) el.dragOverlay.hidden = true;
     });
-    document.addEventListener('drop', function (e) {
+    document.addEventListener('drop', (e) => {
       if (!hasFiles(e)) return;
       e.preventDefault();
       dragDepth = 0;
@@ -1662,65 +1850,60 @@
     });
 
     // 剪貼簿貼上
-    document.addEventListener('paste', function (e) {
-      var dt = e.clipboardData;
+    const isPastableImage = (f) => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name || '');
+    document.addEventListener('paste', (e) => {
+      const dt = e.clipboardData;
       if (!dt) return;
-      var files = [];
-      if (dt.items && dt.items.length) {
-        Array.prototype.forEach.call(dt.items, function (it) {
-          if (it.kind !== 'file') return;
-          var f = it.getAsFile();
-          if (f && (/^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name || ''))) files.push(f);
-        });
-      }
-      if (!files.length && dt.files && dt.files.length) {
-        files = Array.prototype.filter.call(dt.files, function (f) { return /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name || ''); });
-      }
+      let files = [...(dt.items || [])]
+        .filter((it) => it.kind === 'file')
+        .map((it) => it.getAsFile())
+        .filter((f) => f && isPastableImage(f));
+      if (!files.length) files = [...(dt.files || [])].filter(isPastableImage);
       if (!files.length) return;
       e.preventDefault();
-      var st = stamp();
-      files = files.map(function (f, i) {
+      const st = stamp();
+      files = files.map((f, i) => {
         if (f.name && !/^image\.\w+$/i.test(f.name)) return f;
-        var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
-        try { return new File([f], 'pasted_' + st + '_' + (i + 1) + '.' + ext, { type: f.type, lastModified: Date.now() }); }
-        catch (err) { return f; }
+        const ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+        try { return new File([f], `pasted_${st}_${i + 1}.${ext}`, { type: f.type, lastModified: Date.now() }); }
+        catch { return f; }
       });
-      addFiles(files).then(function (n) { if (n) toast('已從剪貼簿貼上 ' + n + ' 張圖片', 'success'); });
+      addFiles(files).then((n) => { if (n) toast(`已從剪貼簿貼上 ${n} 張圖片`, 'success'); });
     });
 
-    // 卡片操作
-    el.list.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-act]');
+    // 卡片操作（事件委派）
+    el.list.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
       if (!btn) return;
-      var card = btn.closest('[data-id]');
-      var id = card && Number(card.dataset.id);
-      var item = state.items.filter(function (it) { return it.id === id; })[0];
+      const id = Number(btn.closest('[data-id]')?.dataset.id);
+      const item = state.items.find((it) => it.id === id);
       if (!item) return;
-      var act = btn.dataset.act;
-      if (act === 'download' && item.result) {
-        downloadBlob(item.result.blob, item.outName);
-      } else if (act === 'preview') {
-        openPreview(item);
-      } else if (act === 'remove') {
-        removeItem(item);
-        assignOutputNames();
-        updateSummary();
-      } else if (act === 'retry') {
-        item.fatal = false;
-        item.error = '';
-        item.state = 'queued';
-        item.nativeOk = undefined;
-        item.rawPreview = null;
-        updateCard(item);
-        updateSummary();
-        pump();
+      switch (btn.dataset.act) {
+        case 'download':
+          if (item.result) downloadBlob(item.result.blob, item.outName);
+          break;
+        case 'preview':
+          openPreview(item);
+          break;
+        case 'remove':
+          removeItem(item);
+          assignOutputNames();
+          updateSummary();
+          break;
+        case 'retry':
+          Object.assign(item, { fatal: false, error: '', state: 'queued', nativeOk: undefined, rawPreview: null });
+          updateCard(item);
+          updateSummary();
+          pump();
+          break;
       }
     });
 
-    el.clearBtn.addEventListener('click', function () {
+    el.clearBtn.addEventListener('click', () => {
       state.gen++;
-      state.items.slice().forEach(removeItem);
+      [...state.items].forEach(removeItem);
       state.items = [];
+      heicLRU.clear();
       updateSummary();
       toast('已清除所有照片');
     });
@@ -1728,27 +1911,27 @@
 
     // 預覽視窗
     el.modalClose.addEventListener('click', closePreview);
-    el.modal.addEventListener('click', function (e) { if (e.target === el.modal) closePreview(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el.modal.hidden) closePreview(); });
-    el.modalDownload.addEventListener('click', function () {
-      if (modalItem && modalItem.result) downloadBlob(modalItem.result.blob, modalItem.outName);
+    el.modal.addEventListener('click', (e) => { if (e.target === el.modal) closePreview(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.modal.hidden) closePreview(); });
+    el.modalDownload.addEventListener('click', () => {
+      if (modalItem?.result) downloadBlob(modalItem.result.blob, modalItem.outName);
     });
 
     // 全域錯誤保護
-    window.addEventListener('error', function (e) {
-      if (!e || !e.message) return;
-      if (window.console) console.error(e.error || e.message);
-      toast(isMemoryError(e.error || e) ? '瀏覽器記憶體不足，請減少照片數量或縮小解析度後重試。' : '發生未預期的錯誤：' + e.message, 'error');
+    window.addEventListener('error', (e) => {
+      if (!e?.message) return;
+      console.error(e.error || e.message);
+      toast(isMemoryError(e.error || e) ? '瀏覽器記憶體不足，請減少照片數量或縮小解析度後重試。' : `發生未預期的錯誤：${e.message}`, 'error');
     });
-    window.addEventListener('unhandledrejection', function (e) {
-      var r = e && e.reason;
+    window.addEventListener('unhandledrejection', (e) => {
+      const r = e?.reason;
       if (r === CANCELLED) { e.preventDefault(); return; }
-      if (window.console) console.error(r);
+      console.error(r);
       toast(friendlyError(r), 'error');
     });
 
     updateSummary();
-  }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
